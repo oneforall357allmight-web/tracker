@@ -1,0 +1,224 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .wrap { font-family: var(--font-sans); padding: 1rem 0; max-width: 680px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 12px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+  .header-left h2 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .header-left p { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; }
+  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #639922; margin-right: 5px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .live-label { font-size: 11px; color: #3B6D11; font-weight: 500; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 500; }
+  .stat-lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 3px; }
+
+  .bar-section { margin-bottom: 1.25rem; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .bar-wrap { position: relative; height: 20px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; }
+  .bar-earned { position: absolute; left: 0; top: 0; height: 100%; background: #639922; border-radius: 99px 0 0 99px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  .bar-trip { position: absolute; top: 0; height: 100%; background: repeating-linear-gradient(90deg,#EF9F27 0px,#EF9F27 6px,#FAC775 6px,#FAC775 12px); transition: left 1.2s cubic-bezier(.4,0,.2,1), width 1.2s cubic-bezier(.4,0,.2,1); }
+  .bar-pct { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 500; color: var(--color-text-secondary); }
+  .bar-legend { display: flex; gap: 14px; margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .countdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .countdown-card { border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .cd-trip { background: #FAEEDA; border: 0.5px solid #FAC775; }
+  .cd-elig { background: #EAF3DE; border: 0.5px solid #97C459; }
+  .cd-label { font-size: 11px; font-weight: 500; margin-bottom: 6px; }
+  .cd-trip .cd-label { color: #633806; }
+  .cd-elig .cd-label { color: #3B6D11; }
+  .cd-num { font-size: 26px; font-weight: 500; }
+  .cd-trip .cd-num { color: #412402; }
+  .cd-elig .cd-num { color: #27500A; }
+  .cd-sub { font-size: 11px; margin-top: 2px; }
+  .cd-trip .cd-sub { color: #633806; }
+  .cd-elig .cd-sub { color: #3B6D11; }
+
+  .trip-banner { background: #FAEEDA; border: 0.5px solid #FAC775; border-radius: var(--border-radius-md); padding: 10px 14px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+  .trip-banner.active { background: #FCEBEB; border-color: #F7C1C1; }
+  .trip-label { font-size: 12px; font-weight: 500; color: #633806; }
+  .trip-banner.active .trip-label { color: #791F1F; }
+  .trip-dates { font-size: 11px; color: #854F0B; margin-top: 2px; }
+  .trip-banner.active .trip-dates { color: #A32D2D; }
+  .trip-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: #FAC775; color: #412402; }
+  .trip-banner.active .trip-badge { background: #F7C1C1; color: #501313; }
+
+  .footer { font-size: 11px; color: var(--color-text-secondary); border-top: 0.5px solid var(--color-border-tertiary); padding-top: 10px; }
+  .updated { font-size: 11px; color: var(--color-text-secondary); text-align: right; }
+</style>
+
+<div class="wrap">
+  <div class="card">
+    <div class="header">
+      <div class="header-left">
+        <h2>Citizenship progress tracker</h2>
+        <p>Red Deer, Alberta &nbsp;·&nbsp; PR since Feb 28, 2025</p>
+      </div>
+      <div style="text-align:right;">
+        <div><span class="live-dot"></span><span class="live-label">Live</span></div>
+        <div class="updated" id="clock" style="margin-top:4px;"></div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-num" id="s-earned" style="color:#27500A;">—</div>
+        <div class="stat-lbl">Days earned</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="s-needed" style="color:#E24B4A;">—</div>
+        <div class="stat-lbl">Days needed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="s-pct" style="color:#185FA5;">—</div>
+        <div class="stat-lbl">Complete</div>
+      </div>
+    </div>
+
+    <div class="bar-section">
+      <div class="bar-labels">
+        <span>0 days</span>
+        <span>Goal: 1,095 days</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-earned" id="bar-earned" style="width:0%"></div>
+        <div class="bar-trip" id="bar-trip" style="left:0%;width:0%"></div>
+        <div class="bar-pct" id="bar-pct"></div>
+      </div>
+      <div class="bar-legend" style="margin-top:8px;">
+        <div class="legend-item"><div class="legend-dot" style="background:#639922;"></div>Days earned</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#EF9F27;background:repeating-linear-gradient(90deg,#EF9F27 0,#EF9F27 4px,#FAC775 4px,#FAC775 8px);"></div>Planned trip (18 days)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);"></div>Remaining</div>
+      </div>
+    </div>
+
+    <div id="trip-banner" class="trip-banner">
+      <div>
+        <div class="trip-label" id="trip-label">Upcoming trip</div>
+        <div class="trip-dates">May 5 → May 24, 2026 &nbsp;·&nbsp; 18 absent days</div>
+      </div>
+      <div class="trip-badge" id="trip-badge">—</div>
+    </div>
+
+    <div class="countdown-grid">
+      <div class="countdown-card cd-trip">
+        <div class="cd-label" id="cd-trip-label">Days until departure</div>
+        <div class="cd-num" id="cd-trip">—</div>
+        <div class="cd-sub">May 5, 2026</div>
+      </div>
+      <div class="countdown-card cd-elig">
+        <div class="cd-label">Days until eligibility</div>
+        <div class="cd-num" id="cd-elig">—</div>
+        <div class="cd-sub">May 20, 2027</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Each day outside Canada pauses your progress. Departure & arrival days count as days in Canada. Verify with the IRCC Physical Presence Calculator when applying.
+    </div>
+  </div>
+</div>
+
+<script>
+  const GOAL = 1095;
+  const REF_DATE = new Date(2026, 3, 14);
+  const REF_DAYS = 712;
+  const ABS_START = new Date(2026, 4, 6);
+  const ABS_END   = new Date(2026, 4, 23);
+  const DEPART    = new Date(2026, 4, 5);
+  const RETURN    = new Date(2026, 4, 24);
+  const ELIG_DATE = new Date(2027, 4, 20);
+  const TRIP_DAYS = 18;
+
+  function daysBetween(a, b) {
+    return Math.round((b - a) / 86400000);
+  }
+
+  function startOfDay(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function calcEarned(today) {
+    today = startOfDay(today);
+    if (today <= REF_DATE) return REF_DAYS;
+    const daysSinceRef = daysBetween(REF_DATE, today);
+    let absent = 0;
+    if (today > ABS_START) {
+      const overlapEnd = today <= ABS_END ? today : ABS_END;
+      absent = daysBetween(ABS_START, overlapEnd);
+    }
+    return REF_DAYS + daysSinceRef - absent;
+  }
+
+  function isAbsent(today) {
+    today = startOfDay(today);
+    return today >= ABS_START && today <= ABS_END;
+  }
+
+  function pad(n) { return String(n).padStart(2,'0'); }
+
+  function update() {
+    const now = new Date();
+    const today = startOfDay(now);
+
+    const earned = calcEarned(today);
+    const needed = Math.max(0, GOAL - earned);
+    const pct = Math.min(100, Math.round(earned / GOAL * 100));
+
+    document.getElementById('s-earned').textContent = earned;
+    document.getElementById('s-needed').textContent = needed;
+    document.getElementById('s-pct').textContent = pct + '%';
+
+    const earnedPct = Math.min(100, earned / GOAL * 100);
+    const tripStartPct = Math.min(100, REF_DAYS / GOAL * 100 + (daysBetween(REF_DATE, ABS_START) / GOAL * 100));
+    const tripWidthPct = TRIP_DAYS / GOAL * 100;
+
+    document.getElementById('bar-earned').style.width = earnedPct.toFixed(2) + '%';
+    document.getElementById('bar-trip').style.left = tripStartPct.toFixed(2) + '%';
+    document.getElementById('bar-trip').style.width = tripWidthPct.toFixed(2) + '%';
+    document.getElementById('bar-pct').textContent = pct + '%';
+
+    const daysToDepart = daysBetween(today, DEPART);
+    const daysToReturn = daysBetween(today, RETURN);
+    const daysToElig  = daysBetween(today, ELIG_DATE);
+
+    const banner = document.getElementById('trip-banner');
+    const tripLabel = document.getElementById('trip-label');
+    const tripBadge = document.getElementById('trip-badge');
+    const cdTripLabel = document.getElementById('cd-trip-label');
+    const cdTrip = document.getElementById('cd-trip');
+
+    if (today > RETURN) {
+      banner.style.display = 'none';
+      cdTripLabel.textContent = 'Trip completed';
+      cdTrip.textContent = 'Done';
+    } else if (isAbsent(today)) {
+      banner.classList.add('active');
+      tripLabel.textContent = 'Currently outside Canada';
+      tripBadge.textContent = 'Away';
+      cdTripLabel.textContent = 'Days until return';
+      cdTrip.textContent = daysToReturn;
+    } else if (today >= DEPART) {
+      cdTripLabel.textContent = 'Departure day';
+      cdTrip.textContent = 'Today';
+      tripBadge.textContent = 'Today';
+    } else {
+      tripBadge.textContent = daysToDepart === 1 ? 'Tomorrow' : 'In ' + daysToDepart + ' days';
+      cdTripLabel.textContent = 'Days until departure';
+      cdTrip.textContent = daysToDepart;
+    }
+
+    document.getElementById('cd-elig').textContent = daysToElig > 0 ? daysToElig : 'Now!';
+
+    const h = pad(now.getHours()), m = pad(now.getMinutes()), s = pad(now.getSeconds());
+    document.getElementById('clock').textContent = now.toLocaleDateString('en-CA', {month:'short',day:'numeric',year:'numeric'}) + ' · ' + h+':'+m+':'+s;
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>

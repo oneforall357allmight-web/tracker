@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Canada Citizenship Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #0f1117;
+    --bg3: #161a23;
+    --bg4: #1c2130;
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --gold-glow: rgba(201,168,76,0.25);
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.1);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.1);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.1);
+    --text: #e8e4d9;
+    --text2: #9a9586;
+    --text3: #5c5849;
+    --border: rgba(255,255,255,0.06);
+    --border2: rgba(255,255,255,0.1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px 60px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 500px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .page { width: 100%; max-width: 620px; }
+
+  /* ── Header ── */
+  .hero { text-align: center; padding: 48px 0 40px; position: relative; }
+  .hero-flag { font-size: 40px; margin-bottom: 16px; animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: var(--text2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(74,222,128,0.08);
+    border: 0.5px solid rgba(74,222,128,0.25);
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: #4ade80;
+    font-family: 'DM Mono', monospace;
+    margin-top: 14px;
+    letter-spacing: 0.05em;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #4ade80;
+    animation: blink 2s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+  /* ── Card ── */
+  .card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease both;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:nth-child(2) { animation-delay: 0.08s; }
+  .card:nth-child(3) { animation-delay: 0.16s; }
+  .card:nth-child(4) { animation-delay: 0.24s; }
+  .card:nth-child(5) { animation-delay: 0.32s; }
+
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 500;
+    margin-bottom: 18px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── Big progress ── */
+  .progress-section { text-align: center; padding: 8px 0 4px; }
+  .progress-ring-wrap {
+    position: relative;
+    width: 200px; height: 200px;
+    margin: 0 auto 20px;
+  }
+  .progress-ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--bg4); stroke-width: 12; }
+  .ring-fill {
+    fill: none;
+    stroke: url(#goldGrad);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 565.48;
+    stroke-dashoffset: 565.48;
+    transition: stroke-dashoffset 2s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ring-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--gold2);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .ring-sub { font-size: 11px; color: var(--text3); margin-top: 4px; font-family: 'DM Mono', monospace; letter-spacing: 0.05em; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .stat-box {
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-lbl { font-size: 10px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* ── Bar ── */
+  .bar-section { margin-top: 4px; }
+  .bar-track {
+    position: relative;
+    height: 8px;
+    background: var(--bg4);
+    border-radius: 99px;
+    overflow: visible;
+    margin: 14px 0 8px;
+  }
+  .bar-fill {
+    position: absolute; left: 0; top: 0;
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #8b6914, #c9a84c, #e8c97a);
+    transition: width 2s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 12px rgba(201,168,76,0.4);
+  }
+  .bar-trip-fill {
+    position: absolute; top: 0;
+    height: 100%; border-radius: 99px;
+    background: repeating-linear-gradient(90deg, rgba(251,191,36,0.5) 0, rgba(251,191,36,0.5) 5px, transparent 5px, transparent 10px);
+    transition: left 2s, width 2s;
+  }
+  .bar-thumb {
+    position: absolute; top: 50%; transform: translate(-50%,-50%);
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gold2);
+    box-shadow: 0 0 0 3px var(--bg2), 0 0 10px var(--gold-glow);
+    transition: left 2s cubic-bezier(.4,0,.2,1);
+    z-index: 2;
+  }
+  .bar-labels {
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3); letter-spacing: 0.04em;
+  }
+  .bar-legend {
+    display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap;
+  }
+  .leg { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text2); }
+  .leg-dot { width: 10px; height: 4px; border-radius: 99px; }
+
+  /* ── Countdown cards ── */
+  .count-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .count-card {
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .count-card.trip {
+    background: var(--bg3);
+    border: 0.5px solid rgba(251,191,36,0.2);
+  }
+  .count-card.elig {
+    background: var(--bg3);
+    border: 0.5px solid rgba(201,168,76,0.3);
+  }
+  .count-card::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    opacity: 0.06;
+  }
+  .count-card.trip::after { background: var(--amber); }
+  .count-card.elig::after { background: var(--gold); }
+  .count-lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; font-family: 'DM Mono', monospace; }
+  .count-card.trip .count-lbl { color: #fbbf24; }
+  .count-card.elig .count-lbl { color: var(--gold); }
+  .count-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 700; line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .count-card.trip .count-num { color: #fde68a; }
+  .count-card.elig .count-num { color: var(--gold2); }
+  .count-date { font-size: 11px; margin-top: 6px; font-family: 'DM Mono', monospace; letter-spacing: 0.04em; }
+  .count-card.trip .count-date { color: #92400e; }
+  .count-card.elig .count-date { color: var(--text3); }
+
+  /* ── Trip alert banner ── */
+  .trip-banner {
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg3);
+    border: 0.5px solid rgba(251,191,36,0.25);
+    transition: all 0.4s;
+  }
+  .trip-banner.away {
+    border-color: rgba(248,113,113,0.3);
+    background: rgba(248,113,113,0.04);
+  }
+  .trip-icon { font-size: 20px; flex-shrink: 0; }
+  .trip-text-main { font-size: 13px; font-weight: 500; color: var(--text); }
+  .trip-text-sub { font-size: 11px; color: var(--text2); margin-top: 3px; font-family: 'DM Mono', monospace; }
+  .trip-pill {
+    font-size: 11px; font-weight: 500;
+    padding: 5px 13px; border-radius: 99px;
+    white-space: nowrap; font-family: 'DM Mono', monospace;
+    background: rgba(251,191,36,0.1);
+    color: #fbbf24;
+    border: 0.5px solid rgba(251,191,36,0.25);
+  }
+  .trip-banner.away .trip-pill {
+    background: rgba(248,113,113,0.1);
+    color: var(--red);
+    border-color: rgba(248,113,113,0.3);
+  }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; position: relative; }
+  .tl-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 11px; top: 28px; bottom: 0;
+    width: 1px; background: var(--border2);
+  }
+  .tl-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+    font-size: 9px;
+  }
+  .tl-dot.student { background: rgba(96,165,250,0.15); border: 1px solid rgba(96,165,250,0.3); color: #60a5fa; }
+  .tl-dot.worker  { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; }
+  .tl-dot.pr      { background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.3); color: #4ade80; }
+  .tl-dot.absent  { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25); color: #f87171; }
+  .tl-dot.planned { background: rgba(251,191,36,0.08); border: 1px dashed rgba(251,191,36,0.4); color: #fbbf24; }
+  .tl-title { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .tl-date { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: 'DM Mono', monospace; letter-spacing: 0.03em; }
+  .tl-badge {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    padding: 2px 8px; border-radius: 99px; margin-left: 6px;
+    font-family: 'DM Mono', monospace; vertical-align: middle;
+  }
+  .badge-s { background: rgba(96,165,250,0.1); color: #60a5fa; border: 0.5px solid rgba(96,165,250,0.2); }
+  .badge-w { background: rgba(251,191,36,0.1); color: #fbbf24; border: 0.5px solid rgba(251,191,36,0.2); }
+  .badge-p { background: rgba(74,222,128,0.1); color: #4ade80; border: 0.5px solid rgba(74,222,128,0.2); }
+  .badge-a { background: rgba(248,113,113,0.08); color: #f87171; border: 0.5px solid rgba(248,113,113,0.2); }
+  .badge-u { background: rgba(251,191,36,0.06); color: #fbbf24; border: 0.5px dashed rgba(251,191,36,0.3); }
+
+  /* ── Clock ── */
+  .clock-bar {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    padding: 18px 0 0;
+  }
+
+  /* ── Footer note ── */
+  .footnote {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    line-height: 1.7;
+    padding: 6px 0 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+  .footnote a { color: var(--gold); text-decoration: none; }
+  .footnote a:hover { text-decoration: underline; }
+
+  @media (max-width: 440px) {
+    .stats-row { grid-template-columns: repeat(3,1fr); }
+    .count-grid { grid-template-columns: 1fr; }
+    .count-num { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-flag">🍁</div>
+    <h1>Citizenship Tracker</h1>
+    <p class="hero-sub">Red Deer, Alberta &nbsp;·&nbsp; Permanent Resident</p>
+    <div><span class="live-pill"><span class="live-dot"></span><span id="clock-pill">Live</span></span></div>
+  </div>
+
+  <!-- Progress ring card -->
+  <div class="card">
+    <div class="card-label">Physical presence — 1,095 days required</div>
+    <div class="progress-section">
+      <div class="progress-ring-wrap">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b6914"/>
+              <stop offset="50%" stop-color="#c9a84c"/>
+              <stop offset="100%" stop-color="#e8c97a"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="100" cy="100" r="90"/>
+          <circle class="ring-fill" id="ring" cx="100" cy="100" r="90"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct" id="ring-pct">0%</div>
+          <div class="ring-sub" id="ring-sub">earned</div>
+        </div>
+      </div>
+
+      <!-- Bar -->
+      <div class="bar-section">
+        <div class="bar-track">
+          <div class="bar-fill" id="bar-fill" style="width:0%"></div>
+          <div class="bar-trip-fill" id="bar-trip" style="left:0%;width:0%"></div>
+          <div class="bar-thumb" id="bar-thumb" style="left:0%"></div>
+        </div>
+        <div class="bar-labels">
+          <span>0</span>
+          <span id="bar-mid"></span>
+          <span>1,095</span>
+        </div>
+        <div class="bar-legend">
+          <div class="leg"><div class="leg-dot" style="background:linear-gradient(90deg,#8b6914,#e8c97a);"></div>Days earned</div>
+          <div class="leg"><div class="leg-dot" style="background:repeating-linear-gradient(90deg,rgba(251,191,36,0.5) 0,rgba(251,191,36,0.5) 4px,transparent 4px,transparent 8px);"></div>Planned trip</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row" style="margin-top:18px;">
+        <div class="stat-box">
+          <div class="stat-val" style="color:#e8c97a;" id="s-earned">—</div>
+          <div class="stat-lbl">Earned</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:#f87171;" id="s-needed">—</div>
+          <div class="stat-lbl">Needed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:#9a9586;" id="s-absent">184</div>
+          <div class="stat-lbl">Total absent</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Countdowns -->
+  <div class="card">
+    <div class="card-label">Countdowns</div>
+    <div class="count-grid">
+      <div class="count-card trip">
+        <div class="count-lbl" id="cd-trip-lbl">Departure in</div>
+        <div class="count-num" id="cd-trip">—</div>
+        <div class="count-date" id="cd-trip-sub">May 5 → May 24, 2026</div>
+      </div>
+      <div class="count-card elig">
+        <div class="count-lbl">Eligibility in</div>
+        <div class="count-num" id="cd-elig">—</div>
+        <div class="count-date">May 20, 2027</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trip banner -->
+  <div class="card" style="padding:20px 24px;" id="trip-card">
+    <div class="trip-banner" id="trip-banner">
+      <span class="trip-icon" id="trip-icon">✈️</span>
+      <div style="flex:1;">
+        <div class="trip-text-main" id="trip-main">Planned trip — Morocco</div>
+        <div class="trip-text-sub">May 5 → May 24, 2026 &nbsp;·&nbsp; 18 absent days</div>
+      </div>
+      <span class="trip-pill" id="trip-pill">Upcoming</span>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="card">
+    <div class="card-label">Your journey</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot student">✦</div>
+        <div>
+          <div class="tl-title">International student <span class="tl-badge badge-s">Student</span></div>
+          <div class="tl-date">Jun 17, 2021 → Dec 2023</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot absent">↗</div>
+        <div>
+          <div class="tl-title">Absence — Morocco <span class="tl-badge badge-a">−82 days</span></div>
+          <div class="tl-date">Apr 2, 2022 → Jun 24, 2022</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot worker">✦</div>
+        <div>
+          <div class="tl-title">Work permit <span class="tl-badge badge-w">Worker</span></div>
+          <div class="tl-date">~Jan 2024 → Feb 27, 2025</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot absent">↗</div>
+        <div>
+          <div class="tl-title">Absence — Morocco <span class="tl-badge badge-a">−20 days</span></div>
+          <div class="tl-date">Sep 26, 2024 → Oct 17, 2024</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot pr">★</div>
+        <div>
+          <div class="tl-title">Permanent resident <span class="tl-badge badge-p">PR</span></div>
+          <div class="tl-date">Feb 28, 2025 → Present</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot absent">↗</div>
+        <div>
+          <div class="tl-title">Absence — Morocco <span class="tl-badge badge-a">−64 days</span></div>
+          <div class="tl-date">May 22, 2025 → Jul 26, 2025</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot planned">→</div>
+        <div>
+          <div class="tl-title">Planned trip — Morocco <span class="tl-badge badge-u">−18 days</span></div>
+          <div class="tl-date">May 5, 2026 → May 24, 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clock-bar" id="clock-bar">—</div>
+  <div style="height:16px;"></div>
+  <p class="footnote">
+    Departure & arrival days count as days in Canada.<br/>
+    Always verify with the <a href="https://eservices.cic.gc.ca/rescalc/prcalcServlet" target="_blank">IRCC Physical Presence Calculator</a>.
+  </p>
+</div>
+
+<script>
+  const GOAL = 1095;
+  const REF_DATE  = new Date(2026, 3, 14);
+  const REF_DAYS  = 712;
+  const ABS_START = new Date(2026, 4, 6);
+  const ABS_END   = new Date(2026, 4, 23);
+  const DEPART    = new Date(2026, 4, 5);
+  const RETURN    = new Date(2026, 4, 24);
+  const ELIG_DATE = new Date(2027, 4, 20);
+  const TRIP_DAYS = 18;
+
+  function sod(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+  function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+
+  function calcEarned(today){
+    today = sod(today);
+    if(today <= REF_DATE) return REF_DAYS;
+    const elapsed = daysBetween(REF_DATE, today);
+    let absent = 0;
+    if(today > ABS_START){
+      const overlapEnd = today <= ABS_END ? today : ABS_END;
+      absent = Math.max(0, daysBetween(ABS_START, overlapEnd));
+    }
+    return REF_DAYS + elapsed - absent;
+  }
+
+  function isAbsent(today){ today=sod(today); return today>=ABS_START && today<=ABS_END; }
+
+  let animated = false;
+  function update(){
+    const now = new Date();
+    const today = sod(now);
+    const earned = calcEarned(today);
+    const needed = Math.max(0, GOAL - earned);
+    const pct = Math.min(100, Math.round(earned/GOAL*100));
+
+    document.getElementById('s-earned').textContent = earned;
+    document.getElementById('s-needed').textContent = needed;
+    document.getElementById('ring-pct').textContent = pct + '%';
+    document.getElementById('ring-sub').textContent = 'of 1,095 days';
+    document.getElementById('bar-mid').textContent = earned + ' days';
+
+    if(!animated){
+      animated = true;
+      setTimeout(()=>{
+        const circ = 2*Math.PI*90;
+        const offset = circ - (pct/100)*circ;
+        document.getElementById('ring').style.strokeDashoffset = offset;
+
+        const earnedPct = Math.min(100, earned/GOAL*100);
+        document.getElementById('bar-fill').style.width = earnedPct.toFixed(2)+'%';
+        document.getElementById('bar-thumb').style.left = earnedPct.toFixed(2)+'%';
+
+        const tripStartPct = (REF_DAYS + daysBetween(REF_DATE,ABS_START)) / GOAL * 100;
+        const tripWidthPct = TRIP_DAYS / GOAL * 100;
+        document.getElementById('bar-trip').style.left = tripStartPct.toFixed(2)+'%';
+        document.getElementById('bar-trip').style.width = tripWidthPct.toFixed(2)+'%';
+      }, 400);
+    }
+
+    // Countdowns
+    const dToDepart = daysBetween(today, DEPART);
+    const dToReturn = daysBetween(today, RETURN);
+    const dToElig   = daysBetween(today, ELIG_DATE);
+
+    document.getElementById('cd-elig').textContent = dToElig > 0 ? dToElig : '🎉';
+
+    const banner = document.getElementById('trip-banner');
+    const tripMain = document.getElementById('trip-main');
+    const tripPill = document.getElementById('trip-pill');
+    const tripIcon = document.getElementById('trip-icon');
+    const cdTripLbl = document.getElementById('cd-trip-lbl');
+    const cdTrip = document.getElementById('cd-trip');
+
+    if(today > RETURN){
+      document.getElementById('trip-card').style.display = 'none';
+      cdTripLbl.textContent = 'Trip completed';
+      cdTrip.textContent = '✓';
+    } else if(isAbsent(today)){
+      banner.classList.add('away');
+      tripMain.textContent = 'Currently outside Canada';
+      tripIcon.textContent = '🇲🇦';
+      tripPill.textContent = 'Away';
+      cdTripLbl.textContent = 'Return in';
+      cdTrip.textContent = dToReturn;
+    } else if(today >= sod(DEPART) && today <= sod(DEPART)){
+      tripPill.textContent = 'Departing today';
+      cdTripLbl.textContent = 'Departing';
+      cdTrip.textContent = 'Today';
+    } else {
+      tripPill.textContent = dToDepart === 1 ? 'Tomorrow' : 'In ' + dToDepart + ' days';
+      cdTripLbl.textContent = 'Departure in';
+      cdTrip.textContent = dToDepart;
+    }
+
+    // Clock
+    const opts = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const ss = String(now.getSeconds()).padStart(2,'0');
+    const dateStr = now.toLocaleDateString('en-CA', opts);
+    document.getElementById('clock-bar').textContent = dateStr + ' · ' + hh+':'+mm+':'+ss;
+    document.getElementById('clock-pill').textContent = hh+':'+mm+':'+ss;
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>

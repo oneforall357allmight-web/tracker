@@ -2,638 +2,1420 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Canada Citizenship Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Citizenship · Al Haytham</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0c10;
-    --bg2: #0f1117;
-    --bg3: #161a23;
-    --bg4: #1c2130;
-    --gold: #c9a84c;
-    --gold2: #e8c97a;
-    --gold-dim: rgba(201,168,76,0.12);
-    --gold-glow: rgba(201,168,76,0.25);
-    --green: #4ade80;
-    --green-dim: rgba(74,222,128,0.1);
-    --red: #f87171;
-    --red-dim: rgba(248,113,113,0.1);
-    --amber: #fbbf24;
-    --amber-dim: rgba(251,191,36,0.1);
-    --text: #e8e4d9;
-    --text2: #9a9586;
-    --text3: #5c5849;
-    --border: rgba(255,255,255,0.06);
-    --border2: rgba(255,255,255,0.1);
-  }
+:root {
+  /* Canadian palette — deep crimson bg, white surface, maple red accent */
+  --bg:         #0e0608;
+  --bg2:        #160a0c;
+  --bg3:        #1e0f12;
+  --bg4:        #2a1318;
+  --bg5:        #341820;
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  --red:        #d42b2b;   /* Canadian flag red */
+  --red2:       #e63c3c;
+  --red3:       #ff6060;
+  --red-dim:    rgba(212,43,43,0.12);
+  --red-glow:   rgba(212,43,43,0.30);
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 40px 20px 60px;
-    overflow-x: hidden;
-  }
+  --white:      #ffffff;
+  --white2:     #f5eeee;
+  --white3:     #d9cccc;
+  --white-dim:  rgba(255,255,255,0.06);
+  --white-dim2: rgba(255,255,255,0.10);
 
-  body::before {
-    content: '';
-    position: fixed;
-    top: -200px; left: 50%; transform: translateX(-50%);
-    width: 800px; height: 500px;
-    background: radial-gradient(ellipse, rgba(201,168,76,0.07) 0%, transparent 70%);
-    pointer-events: none;
-  }
+  --green:      #3ecf7a;   /* kept for "in Canada" signal */
+  --amber:      #f5a623;
 
-  .page { width: 100%; max-width: 620px; }
+  --text:       #f2e8e8;
+  --text2:      #9e8585;
+  --text3:      #5c3f42;
+  --border:     rgba(255,255,255,0.06);
+  --border2:    rgba(255,255,255,0.10);
+  --border-red: rgba(212,43,43,0.22);
 
-  /* ── Header ── */
-  .hero { text-align: center; padding: 48px 0 40px; position: relative; }
-  .hero-flag { font-size: 40px; margin-bottom: 16px; animation: float 4s ease-in-out infinite; }
-  @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
-  .hero h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(28px, 5vw, 38px);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    line-height: 1.2;
-    margin-bottom: 8px;
-  }
-  .hero-sub {
-    font-size: 13px;
-    color: var(--text2);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: 400;
-  }
-  .live-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(74,222,128,0.08);
-    border: 0.5px solid rgba(74,222,128,0.25);
-    border-radius: 99px;
-    padding: 4px 12px;
-    font-size: 11px;
-    color: #4ade80;
-    font-family: 'DM Mono', monospace;
-    margin-top: 14px;
-    letter-spacing: 0.05em;
-  }
-  .live-dot {
-    width: 6px; height: 6px; border-radius: 50%; background: #4ade80;
-    animation: blink 2s infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+  --r:  22px;
+  --r2: 16px;
+}
 
-  /* ── Card ── */
-  .card {
-    background: var(--bg2);
-    border: 0.5px solid var(--border);
-    border-radius: 20px;
-    padding: 28px;
-    margin-bottom: 14px;
-    position: relative;
-    overflow: hidden;
-    animation: fadeUp 0.6s ease both;
-  }
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, transparent 60%);
-    pointer-events: none;
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .card:nth-child(2) { animation-delay: 0.08s; }
-  .card:nth-child(3) { animation-delay: 0.16s; }
-  .card:nth-child(4) { animation-delay: 0.24s; }
-  .card:nth-child(5) { animation-delay: 0.32s; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;min-height:100dvh;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  overflow-x:hidden;
+}
 
-  .card-label {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text3);
-    font-weight: 500;
-    margin-bottom: 18px;
-    font-family: 'DM Mono', monospace;
-  }
+/* ══════════════════════════════════════
+   LOADER
+══════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  transition:opacity 0.8s cubic-bezier(.4,0,.2,1),transform 0.8s cubic-bezier(.4,0,.2,1);
+}
+#loader.out{opacity:0;transform:scale(1.05);pointer-events:none;}
 
-  /* ── Big progress ── */
-  .progress-section { text-align: center; padding: 8px 0 4px; }
-  .progress-ring-wrap {
-    position: relative;
-    width: 200px; height: 200px;
-    margin: 0 auto 20px;
-  }
-  .progress-ring-wrap svg { transform: rotate(-90deg); }
-  .ring-bg { fill: none; stroke: var(--bg4); stroke-width: 12; }
-  .ring-fill {
-    fill: none;
-    stroke: url(#goldGrad);
-    stroke-width: 12;
-    stroke-linecap: round;
-    stroke-dasharray: 565.48;
-    stroke-dashoffset: 565.48;
-    transition: stroke-dashoffset 2s cubic-bezier(.4,0,.2,1);
-  }
-  .ring-center {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-  }
-  .ring-pct {
-    font-family: 'Playfair Display', serif;
-    font-size: 40px;
-    font-weight: 700;
-    color: var(--gold2);
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-  .ring-sub { font-size: 11px; color: var(--text3); margin-top: 4px; font-family: 'DM Mono', monospace; letter-spacing: 0.05em; }
+.loader-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.lp{
+  position:absolute;width:4px;height:4px;border-radius:50%;
+  background:var(--red2);opacity:0;
+  animation:lparticle var(--dur,3s) var(--delay,0s) ease-in-out infinite;
+}
+/* small white dots too */
+.lp.w{background:rgba(255,255,255,0.5);width:2px;height:2px;}
+@keyframes lparticle{
+  0%{opacity:0;transform:translateY(0) scale(0);}
+  25%{opacity:0.7;transform:translateY(-30px) scale(1);}
+  80%{opacity:0.15;transform:translateY(-100px) scale(0.4);}
+  100%{opacity:0;transform:translateY(-140px) scale(0);}
+}
 
-  /* ── Stats row ── */
-  .stats-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-top: 4px;
-  }
-  .stat-box {
-    background: var(--bg3);
-    border: 0.5px solid var(--border);
-    border-radius: 14px;
-    padding: 16px 12px;
-    text-align: center;
-  }
-  .stat-val {
-    font-family: 'DM Mono', monospace;
-    font-size: 22px;
-    font-weight: 500;
-    line-height: 1;
-    margin-bottom: 6px;
-  }
-  .stat-lbl { font-size: 10px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; }
+/* Canadian flag stripe accent at top of loader */
+.loader-flag-stripe{
+  position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg, var(--red) 0%, var(--red) 32%, #fff 32%, #fff 68%, var(--red) 68%, var(--red) 100%);
+  opacity:0.6;
+}
 
-  /* ── Bar ── */
-  .bar-section { margin-top: 4px; }
-  .bar-track {
-    position: relative;
-    height: 8px;
-    background: var(--bg4);
-    border-radius: 99px;
-    overflow: visible;
-    margin: 14px 0 8px;
-  }
-  .bar-fill {
-    position: absolute; left: 0; top: 0;
-    height: 100%; border-radius: 99px;
-    background: linear-gradient(90deg, #8b6914, #c9a84c, #e8c97a);
-    transition: width 2s cubic-bezier(.4,0,.2,1);
-    box-shadow: 0 0 12px rgba(201,168,76,0.4);
-  }
-  .bar-trip-fill {
-    position: absolute; top: 0;
-    height: 100%; border-radius: 99px;
-    background: repeating-linear-gradient(90deg, rgba(251,191,36,0.5) 0, rgba(251,191,36,0.5) 5px, transparent 5px, transparent 10px);
-    transition: left 2s, width 2s;
-  }
-  .bar-thumb {
-    position: absolute; top: 50%; transform: translate(-50%,-50%);
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    background: var(--gold2);
-    box-shadow: 0 0 0 3px var(--bg2), 0 0 10px var(--gold-glow);
-    transition: left 2s cubic-bezier(.4,0,.2,1);
-    z-index: 2;
-  }
-  .bar-labels {
-    display: flex; justify-content: space-between;
-    font-family: 'DM Mono', monospace;
-    font-size: 10px; color: var(--text3); letter-spacing: 0.04em;
-  }
-  .bar-legend {
-    display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap;
-  }
-  .leg { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text2); }
-  .leg-dot { width: 10px; height: 4px; border-radius: 99px; }
+.loader-maple{
+  font-size:60px;
+  display:inline-block;
+  animation:loaderSpin 0.8s cubic-bezier(.4,0,.6,1) 1, loaderFloat 3s ease-in-out 0.8s infinite;
+  filter:drop-shadow(0 0 32px rgba(212,43,43,0.6));
+  margin-bottom:26px;
+}
+@keyframes loaderSpin{
+  from{transform:rotate(-180deg) scale(0);opacity:0;}
+  to{transform:rotate(0deg) scale(1);opacity:1;}
+}
+@keyframes loaderFloat{
+  0%,100%{transform:translateY(0) rotate(-4deg);}
+  50%{transform:translateY(-10px) rotate(4deg);}
+}
 
-  /* ── Countdown cards ── */
-  .count-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .count-card {
-    border-radius: 16px;
-    padding: 20px;
-    position: relative;
-    overflow: hidden;
-  }
-  .count-card.trip {
-    background: var(--bg3);
-    border: 0.5px solid rgba(251,191,36,0.2);
-  }
-  .count-card.elig {
-    background: var(--bg3);
-    border: 0.5px solid rgba(201,168,76,0.3);
-  }
-  .count-card::after {
-    content: '';
-    position: absolute;
-    top: -30px; right: -30px;
-    width: 100px; height: 100px;
-    border-radius: 50%;
-    opacity: 0.06;
-  }
-  .count-card.trip::after { background: var(--amber); }
-  .count-card.elig::after { background: var(--gold); }
-  .count-lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; font-family: 'DM Mono', monospace; }
-  .count-card.trip .count-lbl { color: #fbbf24; }
-  .count-card.elig .count-lbl { color: var(--gold); }
-  .count-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 36px; font-weight: 700; line-height: 1;
-    letter-spacing: -0.02em;
-  }
-  .count-card.trip .count-num { color: #fde68a; }
-  .count-card.elig .count-num { color: var(--gold2); }
-  .count-date { font-size: 11px; margin-top: 6px; font-family: 'DM Mono', monospace; letter-spacing: 0.04em; }
-  .count-card.trip .count-date { color: #92400e; }
-  .count-card.elig .count-date { color: var(--text3); }
+.loader-name{
+  font-family:'Syne',sans-serif;
+  font-size:24px;font-weight:800;
+  letter-spacing:-0.02em;color:var(--white);
+  margin-bottom:5px;
+}
+.loader-name span{color:var(--red2);}
 
-  /* ── Trip alert banner ── */
-  .trip-banner {
-    border-radius: 14px;
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: var(--bg3);
-    border: 0.5px solid rgba(251,191,36,0.25);
-    transition: all 0.4s;
-  }
-  .trip-banner.away {
-    border-color: rgba(248,113,113,0.3);
-    background: rgba(248,113,113,0.04);
-  }
-  .trip-icon { font-size: 20px; flex-shrink: 0; }
-  .trip-text-main { font-size: 13px; font-weight: 500; color: var(--text); }
-  .trip-text-sub { font-size: 11px; color: var(--text2); margin-top: 3px; font-family: 'DM Mono', monospace; }
-  .trip-pill {
-    font-size: 11px; font-weight: 500;
-    padding: 5px 13px; border-radius: 99px;
-    white-space: nowrap; font-family: 'DM Mono', monospace;
-    background: rgba(251,191,36,0.1);
-    color: #fbbf24;
-    border: 0.5px solid rgba(251,191,36,0.25);
-  }
-  .trip-banner.away .trip-pill {
-    background: rgba(248,113,113,0.1);
-    color: var(--red);
-    border-color: rgba(248,113,113,0.3);
-  }
+.loader-sub{
+  font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--text3);
+  letter-spacing:0.14em;text-transform:uppercase;
+  margin-bottom:44px;
+}
 
-  /* ── Timeline ── */
-  .timeline { display: flex; flex-direction: column; gap: 0; }
-  .tl-item { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; position: relative; }
-  .tl-item:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    left: 11px; top: 28px; bottom: 0;
-    width: 1px; background: var(--border2);
-  }
-  .tl-dot {
-    width: 22px; height: 22px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; margin-top: 1px;
-    font-size: 9px;
-  }
-  .tl-dot.student { background: rgba(96,165,250,0.15); border: 1px solid rgba(96,165,250,0.3); color: #60a5fa; }
-  .tl-dot.worker  { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; }
-  .tl-dot.pr      { background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.3); color: #4ade80; }
-  .tl-dot.absent  { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25); color: #f87171; }
-  .tl-dot.planned { background: rgba(251,191,36,0.08); border: 1px dashed rgba(251,191,36,0.4); color: #fbbf24; }
-  .tl-title { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.3; }
-  .tl-date { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: 'DM Mono', monospace; letter-spacing: 0.03em; }
-  .tl-badge {
-    display: inline-block; font-size: 10px; font-weight: 500;
-    padding: 2px 8px; border-radius: 99px; margin-left: 6px;
-    font-family: 'DM Mono', monospace; vertical-align: middle;
-  }
-  .badge-s { background: rgba(96,165,250,0.1); color: #60a5fa; border: 0.5px solid rgba(96,165,250,0.2); }
-  .badge-w { background: rgba(251,191,36,0.1); color: #fbbf24; border: 0.5px solid rgba(251,191,36,0.2); }
-  .badge-p { background: rgba(74,222,128,0.1); color: #4ade80; border: 0.5px solid rgba(74,222,128,0.2); }
-  .badge-a { background: rgba(248,113,113,0.08); color: #f87171; border: 0.5px solid rgba(248,113,113,0.2); }
-  .badge-u { background: rgba(251,191,36,0.06); color: #fbbf24; border: 0.5px dashed rgba(251,191,36,0.3); }
+.loader-track{
+  width:180px;height:2px;
+  background:var(--bg4);border-radius:99px;
+  overflow:hidden;margin-bottom:16px;
+  position:relative;
+}
+.loader-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#8b1a1a,var(--red2),#ff9090);
+  border-radius:99px;
+  box-shadow:0 0 12px rgba(212,43,43,0.6);
+  transition:width 0.06s linear;
+}
+.loader-msg{
+  font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--text3);
+  letter-spacing:0.06em;height:16px;
+  transition:opacity 0.3s;
+}
 
-  /* ── Clock ── */
-  .clock-bar {
-    text-align: center;
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--text3);
-    letter-spacing: 0.06em;
-    padding: 18px 0 0;
-  }
+/* ══════════════════════════════════════
+   AMBIENT
+══════════════════════════════════════ */
+.ambient{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -5%,rgba(212,43,43,0.10) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 30% at 10% 90%,rgba(212,43,43,0.05) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 25% at 90% 80%,rgba(255,255,255,0.02) 0%,transparent 60%);
+}
 
-  /* ── Footer note ── */
-  .footnote {
-    text-align: center;
-    font-size: 11px;
-    color: var(--text3);
-    line-height: 1.7;
-    padding: 6px 0 10px;
-    font-family: 'DM Mono', monospace;
-    letter-spacing: 0.03em;
-  }
-  .footnote a { color: var(--gold); text-decoration: none; }
-  .footnote a:hover { text-decoration: underline; }
+/* ══════════════════════════════════════
+   FLAG STRIPE — decorative top bar
+══════════════════════════════════════ */
+.flag-bar{
+  position:fixed;top:0;left:0;right:0;
+  height:3px;z-index:100;
+  background:linear-gradient(90deg,
+    var(--red) 0%,var(--red) 28%,
+    rgba(255,255,255,0.15) 28%,rgba(255,255,255,0.15) 72%,
+    var(--red) 72%,var(--red) 100%);
+}
 
-  @media (max-width: 440px) {
-    .stats-row { grid-template-columns: repeat(3,1fr); }
-    .count-grid { grid-template-columns: 1fr; }
-    .count-num { font-size: 30px; }
-  }
+/* ══════════════════════════════════════
+   PAGE
+══════════════════════════════════════ */
+.page{
+  position:relative;z-index:1;
+  width:100%;max-width:480px;
+  margin:0 auto;
+  padding:28px 18px 64px;
+  opacity:0;
+  transition:opacity 0.5s ease 0.1s;
+}
+.page.visible{opacity:1;}
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+.hero{
+  padding:36px 0 22px;
+  text-align:center;
+  position:relative;
+}
+/* big faint maple watermark */
+.hero::before{
+  content:'🍁';
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  font-size:260px;opacity:0.025;
+  pointer-events:none;line-height:1;
+  filter:grayscale(1);
+}
+
+.hero-maple{
+  font-size:52px;display:inline-block;
+  animation:floatLeaf 5s ease-in-out infinite;
+  filter:drop-shadow(0 0 20px rgba(212,43,43,0.5));
+  margin-bottom:14px;
+  position:relative;z-index:1;
+}
+@keyframes floatLeaf{
+  0%,100%{transform:translateY(0) rotate(-4deg);}
+  50%{transform:translateY(-9px) rotate(4deg);}
+}
+
+.hero-name{
+  font-family:'Syne',sans-serif;
+  font-size:30px;font-weight:800;
+  letter-spacing:-0.03em;color:var(--white);
+  line-height:1.1;margin-bottom:4px;
+  position:relative;z-index:1;
+}
+.hero-name span{color:var(--red2);}
+.hero-sub{
+  font-size:11px;color:var(--text3);
+  letter-spacing:0.1em;text-transform:uppercase;
+  font-family:'DM Mono',monospace;margin-bottom:16px;
+  position:relative;z-index:1;
+}
+.live-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(62,207,122,0.07);
+  border:0.5px solid rgba(62,207,122,0.22);
+  border-radius:99px;padding:5px 14px;
+  font-size:11px;color:var(--green);
+  font-family:'DM Mono',monospace;letter-spacing:0.04em;
+  position:relative;z-index:1;
+}
+.live-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);animation:livepulse 2s infinite;
+}
+@keyframes livepulse{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(62,207,122,0.4);}
+  50%{opacity:0.6;box-shadow:0 0 0 5px rgba(62,207,122,0);}
+}
+
+/* ══════════════════════════════════════
+   TABS
+══════════════════════════════════════ */
+.tab-bar{
+  display:flex;gap:5px;
+  background:var(--bg2);
+  border:0.5px solid var(--border-red);
+  border-radius:var(--r);
+  padding:5px;
+  margin-bottom:14px;
+}
+.tab-btn{
+  flex:1;padding:10px 6px;
+  border:none;background:transparent;
+  color:var(--text3);cursor:pointer;
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:0.08em;
+  text-transform:uppercase;
+  border-radius:16px;
+  transition:all 0.25s cubic-bezier(.4,0,.2,1);
+  -webkit-tap-highlight-color:transparent;
+  line-height:1.4;
+}
+.tab-btn.active{
+  background:var(--red);
+  color:var(--white);
+  box-shadow:0 0 0 0.5px rgba(212,43,43,0.5),0 2px 16px rgba(212,43,43,0.35);
+}
+.tab-btn:not(.active):active{background:rgba(212,43,43,0.08);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ══════════════════════════════════════
+   CARD
+══════════════════════════════════════ */
+.card{
+  background:var(--bg2);
+  border:0.5px solid var(--border);
+  border-radius:var(--r);
+  padding:22px 20px;
+  margin-bottom:12px;
+  position:relative;overflow:hidden;
+}
+/* subtle top-left shine */
+.card::after{
+  content:'';position:absolute;inset:0;
+  border-radius:var(--r);
+  background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,transparent 50%);
+  pointer-events:none;
+}
+/* left red accent line */
+.card-accent{
+  position:absolute;left:0;top:20%;bottom:20%;
+  width:2px;border-radius:0 2px 2px 0;
+  background:linear-gradient(180deg,transparent,var(--red),transparent);
+  opacity:0.6;
+}
+.card-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:16px;
+}
+
+/* ══════════════════════════════════════
+   RING
+══════════════════════════════════════ */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:4px 0 10px;}
+.ring-svg-wrap{position:relative;width:196px;height:196px;margin-bottom:4px;}
+.ring-svg-wrap svg{transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--bg4);stroke-width:14;}
+.ring-pre{
+  fill:none;stroke:rgba(212,43,43,0.22);stroke-width:14;
+  stroke-linecap:round;stroke-dasharray:534.07;stroke-dashoffset:534.07;
+  transition:stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1);
+}
+.ring-post{
+  fill:none;stroke:url(#rGrad);stroke-width:14;
+  stroke-linecap:round;stroke-dasharray:534.07;stroke-dashoffset:534.07;
+  transition:stroke-dashoffset 2s cubic-bezier(.4,0,.2,1) 0.15s;
+  filter:drop-shadow(0 0 8px rgba(212,43,43,0.55));
+}
+.ring-center{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+}
+.ring-pct{
+  font-family:'Syne',sans-serif;
+  font-size:48px;font-weight:800;
+  line-height:1;letter-spacing:-0.04em;
+  background:linear-gradient(135deg,var(--red),var(--red3),var(--white));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.ring-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.05em;}
+.ring-legend{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap;justify-content:center;}
+.rleg{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;}
+.rleg-line{width:22px;height:3px;border-radius:99px;}
+
+/* ══════════════════════════════════════
+   STATS
+══════════════════════════════════════ */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;}
+.stat{
+  background:var(--bg3);
+  border:0.5px solid var(--border);
+  border-radius:var(--r2);padding:14px 10px 12px;text-align:center;
+}
+.stat-val{
+  font-family:'Syne',sans-serif;
+  font-size:24px;font-weight:700;
+  line-height:1;letter-spacing:-0.03em;margin-bottom:5px;
+}
+.stat-lbl{font-size:9px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;font-family:'DM Mono',monospace;}
+
+/* ══════════════════════════════════════
+   BAR
+══════════════════════════════════════ */
+.bar-card{padding:20px 20px 18px;}
+.bar-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+.bar-title{font-size:13px;font-weight:500;color:var(--white2);}
+.bar-frac{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);}
+.bar-track{position:relative;height:10px;border-radius:99px;background:var(--bg4);overflow:visible;margin-bottom:8px;}
+.bar-pre-fill{
+  position:absolute;left:0;top:0;height:100%;border-radius:99px;
+  background:rgba(212,43,43,0.25);
+  transition:width 1.8s cubic-bezier(.4,0,.2,1);
+}
+.bar-post-fill{
+  position:absolute;left:0;top:0;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#6b0f0f,var(--red),var(--red3),#ffaaaa);
+  transition:width 2s cubic-bezier(.4,0,.2,1) 0.15s;
+  box-shadow:0 0 18px rgba(212,43,43,0.45);
+}
+.bar-trip-fill{
+  position:absolute;top:0;height:100%;border-radius:99px;
+  background:repeating-linear-gradient(90deg,
+    rgba(255,255,255,0.35) 0,rgba(255,255,255,0.35) 3px,
+    transparent 3px,transparent 7px);
+  transition:left 2s,width 2s;
+}
+.bar-thumb{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:18px;height:18px;border-radius:50%;
+  background:var(--white);
+  box-shadow:0 0 0 3px var(--bg2),0 0 14px rgba(212,43,43,0.5);
+  transition:left 2s cubic-bezier(.4,0,.2,1) 0.15s;z-index:3;
+}
+.bar-ticks{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-top:10px;letter-spacing:0.03em;}
+.bar-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
+.bleg{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text2);}
+.bleg-sq{width:10px;height:4px;border-radius:2px;}
+
+/* ══════════════════════════════════════
+   COUNTDOWN
+══════════════════════════════════════ */
+.cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cd-box{border-radius:var(--r2);padding:18px 16px;position:relative;overflow:hidden;}
+.cd-box.trip{background:var(--bg3);border:0.5px solid rgba(255,255,255,0.1);}
+.cd-box.elig{background:var(--bg3);border:0.5px solid var(--border-red);}
+.cd-box::before{content:'';position:absolute;top:-40px;right:-40px;width:130px;height:130px;border-radius:50%;opacity:0.05;}
+.cd-box.trip::before{background:var(--white);}
+.cd-box.elig::before{background:var(--red);}
+.cd-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;}
+.cd-box.trip .cd-lbl{color:var(--white3);}
+.cd-box.elig .cd-lbl{color:var(--red2);}
+.cd-num{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;line-height:1;letter-spacing:-0.04em;}
+.cd-box.trip .cd-num{color:var(--white2);}
+.cd-box.elig .cd-num{color:var(--red3);}
+.cd-sub{font-size:10px;margin-top:6px;font-family:'DM Mono',monospace;letter-spacing:0.03em;}
+.cd-box.trip .cd-sub{color:rgba(255,255,255,0.2);}
+.cd-box.elig .cd-sub{color:var(--text3);}
+
+/* ══════════════════════════════════════
+   TRIP BANNER
+══════════════════════════════════════ */
+.trip-banner{
+  display:flex;align-items:center;gap:12px;
+  padding:16px;border-radius:var(--r2);
+  background:var(--bg3);
+  border:0.5px solid rgba(255,255,255,0.08);
+  transition:all 0.4s;
+}
+.trip-banner.away{
+  border-color:rgba(212,43,43,0.35);
+  background:rgba(212,43,43,0.06);
+}
+.tb-icon{font-size:22px;flex-shrink:0;}
+.tb-body{flex:1;min-width:0;}
+.tb-main{font-size:13px;font-weight:500;color:var(--white2);}
+.tb-sub{font-size:10px;color:var(--text2);margin-top:3px;font-family:'DM Mono',monospace;}
+.tb-pill{font-size:10px;font-weight:500;padding:5px 12px;border-radius:99px;white-space:nowrap;font-family:'DM Mono',monospace;flex-shrink:0;}
+.pill-white{background:rgba(255,255,255,0.08);color:var(--white2);border:0.5px solid rgba(255,255,255,0.18);}
+.pill-red{background:rgba(212,43,43,0.15);color:var(--red3);border:0.5px solid rgba(212,43,43,0.35);}
+.pill-green{background:rgba(62,207,122,0.09);color:var(--green);border:0.5px solid rgba(62,207,122,0.22);}
+
+/* ══════════════════════════════════════
+   BREAKDOWN ROWS
+══════════════════════════════════════ */
+.breakdown-rows{display:flex;flex-direction:column;gap:10px;}
+.brow{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg3);border:0.5px solid var(--border);
+  border-radius:var(--r2);padding:14px 16px;gap:10px;
+}
+.brow-left{display:flex;align-items:center;gap:12px;}
+.brow-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.brow-name{font-size:13px;font-weight:500;color:var(--white2);line-height:1.2;}
+.brow-meta{font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace;}
+.brow-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;text-align:right;flex-shrink:0;}
+.brow-rate{font-size:9px;font-family:'DM Mono',monospace;color:var(--text3);text-align:right;margin-top:2px;}
+
+/* ══════════════════════════════════════
+   INFO NOTE
+══════════════════════════════════════ */
+.info-note{
+  display:flex;gap:10px;align-items:flex-start;
+  background:rgba(212,43,43,0.06);
+  border:0.5px solid rgba(212,43,43,0.2);
+  border-radius:var(--r2);padding:14px 16px;margin-top:10px;
+}
+.info-icon{font-size:14px;flex-shrink:0;margin-top:1px;}
+.info-text{font-size:11px;color:var(--text2);line-height:1.65;font-family:'DM Mono',monospace;letter-spacing:0.01em;}
+.info-text b{color:var(--red3);font-weight:500;}
+
+/* ══════════════════════════════════════
+   TIMELINE
+══════════════════════════════════════ */
+.timeline-panel{animation:panelIn 0.35s cubic-bezier(.4,0,.2,1) both;}
+@keyframes panelIn{
+  from{opacity:0;transform:translateY(12px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.timeline{display:flex;flex-direction:column;}
+.tl-row{display:flex;gap:14px;padding:12px 0;position:relative;}
+.tl-row:not(:last-child)::after{
+  content:'';position:absolute;
+  left:13px;top:30px;bottom:0;
+  width:1px;
+  background:linear-gradient(180deg,rgba(212,43,43,0.3),rgba(255,255,255,0.05));
+}
+.tl-dot{
+  width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:11px;margin-top:1px;
+}
+.dot-s{background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.2);color:var(--white2);}
+.dot-w{background:rgba(212,43,43,0.10);border:0.5px solid rgba(212,43,43,0.3);color:var(--red3);}
+.dot-p{background:rgba(212,43,43,0.18);border:1px solid rgba(212,43,43,0.5);color:var(--red2);}
+.dot-a{background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.12);color:var(--text2);}
+.dot-u{background:rgba(212,43,43,0.06);border:0.5px dashed rgba(212,43,43,0.35);color:var(--red3);}
+.tl-title{font-size:13px;font-weight:500;color:var(--white2);line-height:1.3;}
+.tl-badge{
+  display:inline-block;font-size:9px;padding:2px 7px;
+  border-radius:99px;margin-left:5px;vertical-align:middle;
+  font-family:'DM Mono',monospace;
+}
+.b-s{background:rgba(255,255,255,0.07);color:var(--white3);border:0.5px solid rgba(255,255,255,0.15);}
+.b-w{background:rgba(212,43,43,0.08);color:var(--red3);border:0.5px solid rgba(212,43,43,0.22);}
+.b-p{background:rgba(212,43,43,0.15);color:#ff8080;border:0.5px solid rgba(212,43,43,0.35);}
+.b-a{background:rgba(255,255,255,0.05);color:var(--text2);border:0.5px solid rgba(255,255,255,0.1);}
+.b-u{background:rgba(212,43,43,0.06);color:var(--red3);border:0.5px dashed rgba(212,43,43,0.28);}
+.tl-date{font-size:10px;color:var(--text3);margin-top:3px;font-family:'DM Mono',monospace;letter-spacing:0.02em;}
+
+/* stagger in */
+.tl-row{opacity:0;transform:translateX(-12px);transition:opacity 0.32s ease,transform 0.32s ease;}
+.timeline-panel.active .tl-row{opacity:1;transform:translateX(0);}
+.timeline-panel.active .tl-row:nth-child(1){transition-delay:0.04s;}
+.timeline-panel.active .tl-row:nth-child(2){transition-delay:0.09s;}
+.timeline-panel.active .tl-row:nth-child(3){transition-delay:0.14s;}
+.timeline-panel.active .tl-row:nth-child(4){transition-delay:0.19s;}
+.timeline-panel.active .tl-row:nth-child(5){transition-delay:0.24s;}
+.timeline-panel.active .tl-row:nth-child(6){transition-delay:0.29s;}
+.timeline-panel.active .tl-row:nth-child(7){transition-delay:0.34s;}
+
+/* ══════════════════════════════════════
+   CLOCK + FOOTER
+══════════════════════════════════════ */
+.clock-bar{
+  text-align:center;font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--text3);
+  letter-spacing:0.05em;padding:18px 0 8px;
+}
+.footer{
+  text-align:center;padding:4px 0 12px;
+  font-size:10px;color:var(--text3);
+  font-family:'DM Mono',monospace;line-height:1.8;letter-spacing:0.02em;
+}
+.footer a{color:var(--red2);text-decoration:none;}
+.footer a:hover{text-decoration:underline;}
+
+/* ══════════════════════════════════════
+   CARD ENTRANCES
+══════════════════════════════════════ */
+.card{animation:riseIn 0.5s ease both;}
+.card:nth-child(1){animation-delay:0.04s;}
+.card:nth-child(2){animation-delay:0.09s;}
+.card:nth-child(3){animation-delay:0.14s;}
+.card:nth-child(4){animation-delay:0.19s;}
+.card:nth-child(5){animation-delay:0.24s;}
+@keyframes riseIn{
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+/* ══════════════════════════════════════
+   VAULT
+══════════════════════════════════════ */
+.vault-drop{
+  border:1.5px dashed rgba(212,43,43,0.35);
+  border-radius:var(--r2);
+  padding:28px 20px;
+  text-align:center;
+  cursor:pointer;
+  transition:all 0.2s;
+  background:rgba(212,43,43,0.04);
+  margin-bottom:14px;
+  -webkit-tap-highlight-color:transparent;
+}
+.vault-drop:active,.vault-drop.drag-over{
+  background:rgba(212,43,43,0.10);
+  border-color:var(--red2);
+  transform:scale(0.99);
+}
+.vault-drop-icon{font-size:30px;margin-bottom:8px;}
+.vault-drop-title{font-size:14px;font-weight:600;color:var(--white2);margin-bottom:4px;}
+.vault-drop-sub{font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;letter-spacing:0.03em;}
+
+/* category pills */
+.vault-cats{
+  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;
+}
+.vcat{
+  padding:5px 11px;border:0.5px solid var(--border-red);
+  background:transparent;color:var(--text3);
+  border-radius:99px;font-size:10px;
+  font-family:'DM Mono',monospace;letter-spacing:0.05em;
+  cursor:pointer;transition:all 0.2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.vcat.active{background:var(--red);color:#fff;border-color:var(--red);}
+.vcat:not(.active):active{background:rgba(212,43,43,0.08);}
+
+/* file list */
+.vault-list{display:flex;flex-direction:column;gap:8px;min-height:60px;}
+.vault-empty{
+  text-align:center;padding:28px 10px;
+}
+
+/* file row */
+.vault-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--bg3);border:0.5px solid var(--border);
+  border-radius:var(--r2);padding:12px 14px;
+  cursor:pointer;transition:all 0.18s;
+  -webkit-tap-highlight-color:transparent;
+  animation:riseIn 0.3s ease both;
+}
+.vault-item:active{background:var(--bg4);transform:scale(0.99);}
+.vault-item.hidden{display:none;}
+.vault-thumb{
+  width:40px;height:40px;border-radius:10px;
+  flex-shrink:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;background:var(--bg4);
+}
+.vault-thumb img{width:100%;height:100%;object-fit:cover;}
+.vault-item-body{flex:1;min-width:0;}
+.vault-item-name{
+  font-size:12px;font-weight:500;color:var(--white2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.vault-item-meta{
+  font-size:10px;color:var(--text3);margin-top:2px;
+  font-family:'DM Mono',monospace;
+}
+.vault-item-cat{
+  font-size:9px;padding:2px 8px;border-radius:99px;
+  font-family:'DM Mono',monospace;flex-shrink:0;
+  background:rgba(212,43,43,0.08);color:var(--red3);
+  border:0.5px solid rgba(212,43,43,0.2);
+}
+.vault-chevron{color:var(--text3);font-size:12px;flex-shrink:0;}
+
+/* storage info */
+.vault-footer-info{
+  margin-top:12px;text-align:center;
+  font-family:'DM Mono',monospace;font-size:9px;
+  color:var(--text3);letter-spacing:0.05em;
+}
+
+/* ── MODAL ── */
+.vault-modal{
+  position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+.vault-modal.open{opacity:1;pointer-events:all;}
+.vault-modal-box{
+  background:var(--bg2);
+  border:0.5px solid var(--border-red);
+  border-radius:var(--r) var(--r) 0 0;
+  padding:20px 20px 36px;
+  width:100%;max-width:480px;
+  transform:translateY(40px);
+  transition:transform 0.35s cubic-bezier(.4,0,.2,1);
+  max-height:85vh;overflow-y:auto;
+}
+.vault-modal.open .vault-modal-box{transform:translateY(0);}
+.vault-modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.vault-modal-name{
+  font-size:14px;font-weight:600;color:var(--white2);
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding-right:10px;
+}
+.vault-modal-close{
+  background:var(--bg4);border:0.5px solid var(--border);
+  color:var(--text2);font-size:14px;
+  width:30px;height:30px;border-radius:50%;
+  cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.vault-modal-preview{
+  border-radius:var(--r2);overflow:hidden;
+  background:var(--bg3);margin-bottom:14px;
+  min-height:80px;display:flex;align-items:center;justify-content:center;
+}
+.vault-modal-preview img{width:100%;border-radius:var(--r2);}
+.vault-modal-preview .prev-icon{font-size:52px;}
+.vault-modal-meta{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--text2);line-height:1.8;margin-bottom:16px;
+  letter-spacing:0.02em;
+}
+.vault-modal-actions{display:flex;gap:10px;}
+.vault-action-btn{
+  flex:1;padding:13px;border-radius:var(--r2);
+  font-size:12px;font-weight:600;cursor:pointer;
+  font-family:'DM Mono',monospace;letter-spacing:0.04em;
+  border:none;transition:all 0.18s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-download{background:var(--red);color:#fff;}
+.btn-download:active{background:var(--red2);}
+.btn-delete{background:var(--bg4);color:var(--text2);border:0.5px solid var(--border);}
+.btn-delete:active{background:rgba(212,43,43,0.2);color:var(--red3);}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 </style>
 </head>
 <body>
-<div class="page">
 
-  <!-- Hero -->
+<!-- FLAG BAR -->
+<div class="flag-bar"></div>
+
+<!-- ══ LOADER ══ -->
+<div id="loader">
+  <div class="loader-flag-stripe"></div>
+  <div class="loader-particles" id="lparticles"></div>
+  <div class="loader-maple">🍁</div>
+  <div class="loader-name">Al <span>Haytham</span></div>
+  <div class="loader-sub">Canada Citizenship Tracker</div>
+  <div class="loader-track">
+    <div class="loader-fill" id="loader-fill"></div>
+  </div>
+  <div class="loader-msg" id="loader-msg">Calculating presence days…</div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="ambient"></div>
+<div class="page" id="main-page">
+
+  <!-- HERO -->
   <div class="hero">
-    <div class="hero-flag">🍁</div>
-    <h1>Citizenship Tracker</h1>
-    <p class="hero-sub">Red Deer, Alberta &nbsp;·&nbsp; Permanent Resident</p>
-    <div><span class="live-pill"><span class="live-dot"></span><span id="clock-pill">Live</span></span></div>
-  </div>
-
-  <!-- Progress ring card -->
-  <div class="card">
-    <div class="card-label">Physical presence — 1,095 days required</div>
-    <div class="progress-section">
-      <div class="progress-ring-wrap">
-        <svg width="200" height="200" viewBox="0 0 200 200">
-          <defs>
-            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#8b6914"/>
-              <stop offset="50%" stop-color="#c9a84c"/>
-              <stop offset="100%" stop-color="#e8c97a"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-bg" cx="100" cy="100" r="90"/>
-          <circle class="ring-fill" id="ring" cx="100" cy="100" r="90"/>
-        </svg>
-        <div class="ring-center">
-          <div class="ring-pct" id="ring-pct">0%</div>
-          <div class="ring-sub" id="ring-sub">earned</div>
-        </div>
-      </div>
-
-      <!-- Bar -->
-      <div class="bar-section">
-        <div class="bar-track">
-          <div class="bar-fill" id="bar-fill" style="width:0%"></div>
-          <div class="bar-trip-fill" id="bar-trip" style="left:0%;width:0%"></div>
-          <div class="bar-thumb" id="bar-thumb" style="left:0%"></div>
-        </div>
-        <div class="bar-labels">
-          <span>0</span>
-          <span id="bar-mid"></span>
-          <span>1,095</span>
-        </div>
-        <div class="bar-legend">
-          <div class="leg"><div class="leg-dot" style="background:linear-gradient(90deg,#8b6914,#e8c97a);"></div>Days earned</div>
-          <div class="leg"><div class="leg-dot" style="background:repeating-linear-gradient(90deg,rgba(251,191,36,0.5) 0,rgba(251,191,36,0.5) 4px,transparent 4px,transparent 8px);"></div>Planned trip</div>
-        </div>
-      </div>
-
-      <!-- Stats -->
-      <div class="stats-row" style="margin-top:18px;">
-        <div class="stat-box">
-          <div class="stat-val" style="color:#e8c97a;" id="s-earned">—</div>
-          <div class="stat-lbl">Earned</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" style="color:#f87171;" id="s-needed">—</div>
-          <div class="stat-lbl">Needed</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" style="color:#9a9586;" id="s-absent">184</div>
-          <div class="stat-lbl">Total absent</div>
-        </div>
-      </div>
+    <div class="hero-maple">🍁</div>
+    <div class="hero-name">Al <span>Haytham</span></div>
+    <div class="hero-sub">Permanent Resident &nbsp;·&nbsp; Red Deer, AB</div>
+    <div>
+      <span class="live-badge">
+        <span class="live-dot"></span>
+        <span id="clock-pill">live</span>
+      </span>
     </div>
   </div>
 
-  <!-- Countdowns -->
-  <div class="card">
-    <div class="card-label">Countdowns</div>
-    <div class="count-grid">
-      <div class="count-card trip">
-        <div class="count-lbl" id="cd-trip-lbl">Departure in</div>
-        <div class="count-num" id="cd-trip">—</div>
-        <div class="count-date" id="cd-trip-sub">May 5 → May 24, 2026</div>
-      </div>
-      <div class="count-card elig">
-        <div class="count-lbl">Eligibility in</div>
-        <div class="count-num" id="cd-elig">—</div>
-        <div class="count-date">May 20, 2027</div>
-      </div>
-    </div>
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('tracker',this)">📊 Tracker</button>
+    <button class="tab-btn" onclick="switchTab('breakdown',this)">🔢 Breakdown</button>
+    <button class="tab-btn" onclick="switchTab('timeline',this)">🗓 Journey</button>
+    <button class="tab-btn" onclick="switchTab('vault',this)">🗄 Vault</button>
   </div>
 
-  <!-- Trip banner -->
-  <div class="card" style="padding:20px 24px;" id="trip-card">
-    <div class="trip-banner" id="trip-banner">
-      <span class="trip-icon" id="trip-icon">✈️</span>
-      <div style="flex:1;">
-        <div class="trip-text-main" id="trip-main">Planned trip — Morocco</div>
-        <div class="trip-text-sub">May 5 → May 24, 2026 &nbsp;·&nbsp; 18 absent days</div>
-      </div>
-      <span class="trip-pill" id="trip-pill">Upcoming</span>
-    </div>
-  </div>
+  <!-- ══ TAB: TRACKER ══ -->
+  <div class="tab-panel active" id="tab-tracker">
 
-  <!-- Timeline -->
-  <div class="card">
-    <div class="card-label">Your journey</div>
-    <div class="timeline">
-      <div class="tl-item">
-        <div class="tl-dot student">✦</div>
-        <div>
-          <div class="tl-title">International student <span class="tl-badge badge-s">Student</span></div>
-          <div class="tl-date">Jun 17, 2021 → Dec 2023</div>
+    <!-- Ring -->
+    <div class="card">
+      <div class="card-accent"></div>
+      <div class="card-eyebrow">Physical presence — 1,095 days required</div>
+      <div class="ring-wrap">
+        <div class="ring-svg-wrap">
+          <svg width="196" height="196" viewBox="0 0 196 196">
+            <defs>
+              <linearGradient id="rGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%"   stop-color="#6b0f0f"/>
+                <stop offset="40%"  stop-color="#d42b2b"/>
+                <stop offset="80%"  stop-color="#ff6060"/>
+                <stop offset="100%" stop-color="#ffcccc"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="98" cy="98" r="85"/>
+            <circle class="ring-pre"   id="ring-pre"  cx="98" cy="98" r="85"/>
+            <circle class="ring-post"  id="ring-post" cx="98" cy="98" r="85"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="ring-pct">0%</div>
+            <div class="ring-label">of 1,095 days</div>
+          </div>
+        </div>
+        <div class="ring-legend">
+          <div class="rleg"><div class="rleg-line" style="background:linear-gradient(90deg,#6b0f0f,#ff6060);"></div>Post-PR</div>
+          <div class="rleg"><div class="rleg-line" style="background:rgba(212,43,43,0.28);"></div>Pre-PR credit</div>
         </div>
       </div>
-      <div class="tl-item">
-        <div class="tl-dot absent">↗</div>
-        <div>
-          <div class="tl-title">Absence — Morocco <span class="tl-badge badge-a">−82 days</span></div>
-          <div class="tl-date">Apr 2, 2022 → Jun 24, 2022</div>
+      <div class="stats3">
+        <div class="stat">
+          <div class="stat-val" style="color:var(--white2);" id="s-total">—</div>
+          <div class="stat-lbl">Total earned</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" style="color:var(--red3);" id="s-needed">—</div>
+          <div class="stat-lbl">Still needed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" style="color:var(--text2);" id="s-absent">—</div>
+          <div class="stat-lbl">Days absent</div>
         </div>
       </div>
-      <div class="tl-item">
-        <div class="tl-dot worker">✦</div>
-        <div>
-          <div class="tl-title">Work permit <span class="tl-badge badge-w">Worker</span></div>
-          <div class="tl-date">~Jan 2024 → Feb 27, 2025</div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="card bar-card">
+      <div class="card-accent"></div>
+      <div class="bar-header">
+        <div class="bar-title">Progress to 1,095</div>
+        <div class="bar-frac"><span id="b-earned">—</span> / 1,095</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-pre-fill"  id="bar-pre"   style="width:0%;"></div>
+        <div class="bar-post-fill" id="bar-post"  style="width:0%;"></div>
+        <div class="bar-trip-fill" id="bar-trip"  style="left:0%;width:0%;"></div>
+        <div class="bar-thumb"     id="bar-thumb" style="left:0%;"></div>
+      </div>
+      <div class="bar-ticks">
+        <span>0</span><span id="b-mid">—</span><span>1,095</span>
+      </div>
+      <div class="bar-legend">
+        <div class="bleg"><div class="bleg-sq" style="background:linear-gradient(90deg,#6b0f0f,#ff6060);"></div>Post-PR</div>
+        <div class="bleg"><div class="bleg-sq" style="background:rgba(212,43,43,0.28);"></div>Pre-PR (0.5×)</div>
+        <div class="bleg"><div class="bleg-sq" style="background:repeating-linear-gradient(90deg,rgba(255,255,255,0.35) 0,rgba(255,255,255,0.35) 3px,transparent 3px,transparent 7px);"></div>Planned trip</div>
+      </div>
+    </div>
+
+    <!-- Countdowns -->
+    <div class="card">
+      <div class="card-accent"></div>
+      <div class="card-eyebrow">Countdowns</div>
+      <div class="cd-grid">
+        <div class="cd-box trip">
+          <div class="cd-lbl" id="cd-trip-lbl">Departure in</div>
+          <div class="cd-num" id="cd-trip">—</div>
+          <div class="cd-sub">May 5 → May 24</div>
+        </div>
+        <div class="cd-box elig">
+          <div class="cd-lbl">Eligible in</div>
+          <div class="cd-num" id="cd-elig">—</div>
+          <div class="cd-sub">May 20, 2027</div>
         </div>
       </div>
-      <div class="tl-item">
-        <div class="tl-dot absent">↗</div>
-        <div>
-          <div class="tl-title">Absence — Morocco <span class="tl-badge badge-a">−20 days</span></div>
-          <div class="tl-date">Sep 26, 2024 → Oct 17, 2024</div>
+    </div>
+
+    <!-- Trip banner -->
+    <div class="card" style="padding:18px;" id="trip-card">
+      <div class="card-accent"></div>
+      <div class="card-eyebrow">Upcoming travel</div>
+      <div class="trip-banner" id="trip-banner">
+        <span class="tb-icon" id="tb-icon">✈️</span>
+        <div class="tb-body">
+          <div class="tb-main" id="tb-main">Morocco — planned trip</div>
+          <div class="tb-sub">May 5 → May 24, 2026 · 18 absent days</div>
+        </div>
+        <span class="tb-pill pill-white" id="tb-pill">Upcoming</span>
+      </div>
+    </div>
+
+  </div><!-- /tab-tracker -->
+
+  <!-- ══ TAB: BREAKDOWN ══ -->
+  <div class="tab-panel" id="tab-breakdown">
+    <div class="card timeline-panel" id="breakdown-panel">
+      <div class="card-accent"></div>
+      <div class="card-eyebrow">Day breakdown</div>
+      <div class="breakdown-rows">
+        <div class="brow">
+          <div class="brow-left">
+            <div class="brow-icon" style="background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.12);">🎓</div>
+            <div>
+              <div class="brow-name">Pre-PR credit</div>
+              <div class="brow-meta">Student + PGWP · 0.5× rate · capped 365</div>
+            </div>
+          </div>
+          <div>
+            <div class="brow-val" style="color:var(--white2);" id="b-pre">—</div>
+            <div class="brow-rate">of 365 max</div>
+          </div>
+        </div>
+        <div class="brow">
+          <div class="brow-left">
+            <div class="brow-icon" style="background:rgba(212,43,43,0.10);border:0.5px solid rgba(212,43,43,0.25);">🍁</div>
+            <div>
+              <div class="brow-name">Post-PR days</div>
+              <div class="brow-meta">Full 1× rate · Feb 28, 2025 onward</div>
+            </div>
+          </div>
+          <div>
+            <div class="brow-val" style="color:var(--red3);" id="b-post">—</div>
+            <div class="brow-rate">full days</div>
+          </div>
+        </div>
+        <div class="brow">
+          <div class="brow-left">
+            <div class="brow-icon" style="background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.10);">✈️</div>
+            <div>
+              <div class="brow-name">Total absences</div>
+              <div class="brow-meta">Post-PR · 3 trips + 1 planned</div>
+            </div>
+          </div>
+          <div>
+            <div class="brow-val" style="color:var(--text2);" id="b-abs">—</div>
+            <div class="brow-rate">days outside</div>
+          </div>
         </div>
       </div>
-      <div class="tl-item">
-        <div class="tl-dot pr">★</div>
-        <div>
-          <div class="tl-title">Permanent resident <span class="tl-badge badge-p">PR</span></div>
-          <div class="tl-date">Feb 28, 2025 → Present</div>
+      <div class="info-note">
+        <div class="info-icon">ℹ️</div>
+        <div class="info-text">
+          Pre-PR time counts at <b>0.5 days</b> each within the 5-year window, capped at <b>365 days</b>. You hit the cap — full <b>365 days</b> credited.
         </div>
       </div>
-      <div class="tl-item">
-        <div class="tl-dot absent">↗</div>
-        <div>
-          <div class="tl-title">Absence — Morocco <span class="tl-badge badge-a">−64 days</span></div>
-          <div class="tl-date">May 22, 2025 → Jul 26, 2025</div>
+    </div>
+  </div><!-- /tab-breakdown -->
+
+  <!-- ══ TAB: TIMELINE ══ -->
+  <div class="tab-panel" id="tab-timeline">
+    <div class="card timeline-panel" id="timeline-panel">
+      <div class="card-accent"></div>
+      <div class="card-eyebrow">Your journey in Canada</div>
+      <div class="timeline">
+        <div class="tl-row">
+          <div class="tl-dot dot-s">✦</div>
+          <div>
+            <div class="tl-title">International student <span class="tl-badge b-s">Student</span></div>
+            <div class="tl-date">Jun 17, 2021 → Dec 2023</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot dot-a">↗</div>
+          <div>
+            <div class="tl-title">Absence — Morocco <span class="tl-badge b-a">−82 days</span></div>
+            <div class="tl-date">Apr 2, 2022 → Jun 24, 2022</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot dot-w">✦</div>
+          <div>
+            <div class="tl-title">Post-grad work permit <span class="tl-badge b-w">PGWP</span></div>
+            <div class="tl-date">Apr 3, 2023 → Feb 27, 2025</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot dot-a">↗</div>
+          <div>
+            <div class="tl-title">Absence — Morocco <span class="tl-badge b-a">−20 days</span></div>
+            <div class="tl-date">Sep 26, 2024 → Oct 17, 2024</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot dot-p">★</div>
+          <div>
+            <div class="tl-title">Permanent resident <span class="tl-badge b-p">PR</span></div>
+            <div class="tl-date">Feb 28, 2025 → present</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot dot-a">↗</div>
+          <div>
+            <div class="tl-title">Absence — Morocco <span class="tl-badge b-a">−64 days</span></div>
+            <div class="tl-date">May 22, 2025 → Jul 26, 2025</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot dot-u">→</div>
+          <div>
+            <div class="tl-title">Planned trip — Morocco <span class="tl-badge b-u">−18 days</span></div>
+            <div class="tl-date">May 5, 2026 → May 24, 2026</div>
+          </div>
         </div>
       </div>
-      <div class="tl-item">
-        <div class="tl-dot planned">→</div>
-        <div>
-          <div class="tl-title">Planned trip — Morocco <span class="tl-badge badge-u">−18 days</span></div>
-          <div class="tl-date">May 5, 2026 → May 24, 2026</div>
+    </div>
+  </div><!-- /tab-timeline -->
+
+  <!-- ══ TAB: VAULT ══ -->
+  <div class="tab-panel" id="tab-vault">
+    <div class="card" style="padding:20px;">
+      <div class="card-accent"></div>
+      <div class="card-eyebrow">Document vault</div>
+
+      <!-- Drop zone -->
+      <div class="vault-drop" id="vault-drop" onclick="document.getElementById('vault-file-input').click()">
+        <input type="file" id="vault-file-input" multiple accept="*/*" style="display:none"/>
+        <div class="vault-drop-icon">🗄</div>
+        <div class="vault-drop-title">Tap to upload files</div>
+        <div class="vault-drop-sub">Passports · Tickets · PDFs · Photos · Any file</div>
+        <div class="vault-drop-sub" style="margin-top:4px;color:var(--text3);">Stored in your browser · Always available</div>
+      </div>
+
+      <!-- Category filter -->
+      <div class="vault-cats" id="vault-cats">
+        <button class="vcat active" onclick="filterVault('all',this)">All</button>
+        <button class="vcat" onclick="filterVault('passport',this)">🛂 Passport</button>
+        <button class="vcat" onclick="filterVault('ticket',this)">🎫 Ticket</button>
+        <button class="vcat" onclick="filterVault('test',this)">📋 Test</button>
+        <button class="vcat" onclick="filterVault('photo',this)">📷 Photo</button>
+        <button class="vcat" onclick="filterVault('other',this)">📁 Other</button>
+      </div>
+
+      <!-- File list -->
+      <div class="vault-list" id="vault-list">
+        <div class="vault-empty" id="vault-empty">
+          <div style="font-size:36px;margin-bottom:10px;">📂</div>
+          <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;">No files yet — upload your first document</div>
         </div>
+      </div>
+
+      <!-- Storage info -->
+      <div class="vault-footer-info" id="vault-storage-info"></div>
+    </div>
+  </div><!-- /tab-vault -->
+
+  <!-- File detail modal -->
+  <div class="vault-modal" id="vault-modal" onclick="closeModal(event)">
+    <div class="vault-modal-box">
+      <div class="vault-modal-header">
+        <div class="vault-modal-name" id="modal-name">filename.pdf</div>
+        <button class="vault-modal-close" onclick="document.getElementById('vault-modal').classList.remove('open')">✕</button>
+      </div>
+      <div class="vault-modal-preview" id="modal-preview"></div>
+      <div class="vault-modal-meta" id="modal-meta"></div>
+      <div class="vault-modal-actions">
+        <button class="vault-action-btn btn-download" id="modal-dl-btn">⬇ Download</button>
+        <button class="vault-action-btn btn-delete" id="modal-del-btn">🗑 Delete</button>
       </div>
     </div>
   </div>
 
   <div class="clock-bar" id="clock-bar">—</div>
-  <div style="height:16px;"></div>
-  <p class="footnote">
-    Departure & arrival days count as days in Canada.<br/>
-    Always verify with the <a href="https://eservices.cic.gc.ca/rescalc/prcalcServlet" target="_blank">IRCC Physical Presence Calculator</a>.
-  </p>
-</div>
+  <div style="height:8px;"></div>
+  <div class="footer">
+    Departure &amp; arrival days count as days in Canada.<br/>
+    <a href="https://eservices.cic.gc.ca/rescalc/prcalcServlet" target="_blank">Verify with IRCC Physical Presence Calculator ↗</a>
+  </div>
+
+</div><!-- /page -->
 
 <script>
-  const GOAL = 1095;
-  const REF_DATE  = new Date(2026, 3, 14);
-  const REF_DAYS  = 712;
-  const ABS_START = new Date(2026, 4, 6);
-  const ABS_END   = new Date(2026, 4, 23);
-  const DEPART    = new Date(2026, 4, 5);
-  const RETURN    = new Date(2026, 4, 24);
-  const ELIG_DATE = new Date(2027, 4, 20);
-  const TRIP_DAYS = 18;
-
-  function sod(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
-  function daysBetween(a,b){ return Math.round((b-a)/86400000); }
-
-  function calcEarned(today){
-    today = sod(today);
-    if(today <= REF_DATE) return REF_DAYS;
-    const elapsed = daysBetween(REF_DATE, today);
-    let absent = 0;
-    if(today > ABS_START){
-      const overlapEnd = today <= ABS_END ? today : ABS_END;
-      absent = Math.max(0, daysBetween(ABS_START, overlapEnd));
-    }
-    return REF_DAYS + elapsed - absent;
+/* ══════════════════════════════════════
+   LOADER
+══════════════════════════════════════ */
+(function(){
+  const pc = document.getElementById('lparticles');
+  for(let i=0;i<24;i++){
+    const d=document.createElement('div');
+    d.className='lp'+(i%3===0?' w':'');
+    d.style.cssText=`left:${8+Math.random()*84}%;bottom:${3+Math.random()*35}%;--dur:${2.2+Math.random()*3}s;--delay:${Math.random()*2.2}s;`;
+    pc.appendChild(d);
   }
-
-  function isAbsent(today){ today=sod(today); return today>=ABS_START && today<=ABS_END; }
-
-  let animated = false;
-  function update(){
-    const now = new Date();
-    const today = sod(now);
-    const earned = calcEarned(today);
-    const needed = Math.max(0, GOAL - earned);
-    const pct = Math.min(100, Math.round(earned/GOAL*100));
-
-    document.getElementById('s-earned').textContent = earned;
-    document.getElementById('s-needed').textContent = needed;
-    document.getElementById('ring-pct').textContent = pct + '%';
-    document.getElementById('ring-sub').textContent = 'of 1,095 days';
-    document.getElementById('bar-mid').textContent = earned + ' days';
-
-    if(!animated){
-      animated = true;
+  const msgs=['Calculating presence days…','Applying 0.5× pre-PR rate…','Checking 5-year window…','Almost ready…'];
+  const fill=document.getElementById('loader-fill');
+  const msg=document.getElementById('loader-msg');
+  let pct=0,msgIdx=0;
+  const iv=setInterval(()=>{
+    pct+=1.5+Math.random()*1.3;
+    if(pct>100)pct=100;
+    fill.style.width=pct+'%';
+    const ni=Math.min(msgs.length-1,Math.floor(pct/26));
+    if(ni!==msgIdx){
+      msgIdx=ni;msg.style.opacity='0';
+      setTimeout(()=>{msg.textContent=msgs[msgIdx];msg.style.opacity='1';},220);
+    }
+    if(pct>=100){
+      clearInterval(iv);
       setTimeout(()=>{
-        const circ = 2*Math.PI*90;
-        const offset = circ - (pct/100)*circ;
-        document.getElementById('ring').style.strokeDashoffset = offset;
-
-        const earnedPct = Math.min(100, earned/GOAL*100);
-        document.getElementById('bar-fill').style.width = earnedPct.toFixed(2)+'%';
-        document.getElementById('bar-thumb').style.left = earnedPct.toFixed(2)+'%';
-
-        const tripStartPct = (REF_DAYS + daysBetween(REF_DATE,ABS_START)) / GOAL * 100;
-        const tripWidthPct = TRIP_DAYS / GOAL * 100;
-        document.getElementById('bar-trip').style.left = tripStartPct.toFixed(2)+'%';
-        document.getElementById('bar-trip').style.width = tripWidthPct.toFixed(2)+'%';
-      }, 400);
+        document.getElementById('loader').classList.add('out');
+        document.getElementById('main-page').classList.add('visible');
+        setTimeout(()=>document.getElementById('loader').style.display='none',820);
+      },320);
     }
+  },28);
+})();
 
-    // Countdowns
-    const dToDepart = daysBetween(today, DEPART);
-    const dToReturn = daysBetween(today, RETURN);
-    const dToElig   = daysBetween(today, ELIG_DATE);
+/* ══════════════════════════════════════
+   TABS
+══════════════════════════════════════ */
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  ['timeline-panel','breakdown-panel'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.classList.remove('active');
+    void el.offsetWidth;
+    el.classList.add('active');
+  });
+}
 
-    document.getElementById('cd-elig').textContent = dToElig > 0 ? dToElig : '🎉';
+/* ══════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════ */
+const GOAL=1095, CIRC=2*Math.PI*85;
+const REF_DATE=new Date(2026,3,14),REF_PRE=365,REF_POST=347,REF_TOT=712;
+const DEPART=new Date(2026,4,5),ABS_START=new Date(2026,4,6),ABS_END=new Date(2026,4,23),RETURN=new Date(2026,4,24),TRIP=18;
+const ELIG=new Date(2027,4,20);
 
-    const banner = document.getElementById('trip-banner');
-    const tripMain = document.getElementById('trip-main');
-    const tripPill = document.getElementById('trip-pill');
-    const tripIcon = document.getElementById('trip-icon');
-    const cdTripLbl = document.getElementById('cd-trip-lbl');
-    const cdTrip = document.getElementById('cd-trip');
+function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function dBetween(a,b){return Math.round((sod(b)-sod(a))/86400000);}
 
-    if(today > RETURN){
-      document.getElementById('trip-card').style.display = 'none';
-      cdTripLbl.textContent = 'Trip completed';
-      cdTrip.textContent = '✓';
-    } else if(isAbsent(today)){
-      banner.classList.add('away');
-      tripMain.textContent = 'Currently outside Canada';
-      tripIcon.textContent = '🇲🇦';
-      tripPill.textContent = 'Away';
-      cdTripLbl.textContent = 'Return in';
-      cdTrip.textContent = dToReturn;
-    } else if(today >= sod(DEPART) && today <= sod(DEPART)){
-      tripPill.textContent = 'Departing today';
-      cdTripLbl.textContent = 'Departing';
-      cdTrip.textContent = 'Today';
-    } else {
-      tripPill.textContent = dToDepart === 1 ? 'Tomorrow' : 'In ' + dToDepart + ' days';
-      cdTripLbl.textContent = 'Departure in';
-      cdTrip.textContent = dToDepart;
-    }
+function calcDays(today){
+  today=sod(today);
+  if(today<=REF_DATE)return{pre:REF_PRE,post:REF_POST,total:REF_TOT,absent:64};
+  const elapsed=dBetween(REF_DATE,today);
+  let asr=0;
+  if(today>ABS_START){
+    const oE=today<=ABS_END?today:new Date(ABS_END.getTime()+86400000);
+    const oS=ABS_START>REF_DATE?ABS_START:REF_DATE;
+    if(oE>oS)asr=Math.round((oE-oS)/86400000);
+  }
+  const post=REF_POST+elapsed-asr,pre=REF_PRE,total=pre+post;
+  const absent=64+(today>ABS_END?TRIP:today>ABS_START?dBetween(ABS_START,today):0);
+  return{pre,post,total,absent};
+}
+function isAway(t){t=sod(t);return t>=ABS_START&&t<=ABS_END;}
 
-    // Clock
-    const opts = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
-    const hh = String(now.getHours()).padStart(2,'0');
-    const mm = String(now.getMinutes()).padStart(2,'0');
-    const ss = String(now.getSeconds()).padStart(2,'0');
-    const dateStr = now.toLocaleDateString('en-CA', opts);
-    document.getElementById('clock-bar').textContent = dateStr + ' · ' + hh+':'+mm+':'+ss;
-    document.getElementById('clock-pill').textContent = hh+':'+mm+':'+ss;
+/* ══════════════════════════════════════
+   RENDER
+══════════════════════════════════════ */
+let animated=false;
+function update(){
+  const now=new Date(),today=sod(now);
+  const{pre,post,total,absent}=calcDays(today);
+  const needed=Math.max(0,GOAL-total),pct=Math.min(100,total/GOAL*100);
+
+  document.getElementById('ring-pct').textContent=Math.round(pct)+'%';
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-needed').textContent=needed;
+  document.getElementById('s-absent').textContent=absent;
+  document.getElementById('b-earned').textContent=total;
+  document.getElementById('b-mid').textContent=total+' days';
+  document.getElementById('b-pre').textContent=pre;
+  document.getElementById('b-post').textContent=post;
+  document.getElementById('b-abs').textContent=absent;
+
+  if(!animated){
+    animated=true;
+    setTimeout(()=>{
+      document.getElementById('ring-post').style.strokeDashoffset=CIRC-(pct/100)*CIRC;
+      document.getElementById('ring-pre').style.strokeDashoffset=CIRC-(pre/GOAL)*CIRC;
+      const prePct=Math.min(100,pre/GOAL*100),postPct=Math.min(100,post/GOAL*100);
+      document.getElementById('bar-pre').style.width=prePct.toFixed(2)+'%';
+      document.getElementById('bar-post').style.width=(prePct+postPct).toFixed(2)+'%';
+      document.getElementById('bar-thumb').style.left=Math.min(100,pct).toFixed(2)+'%';
+      const postBT=REF_POST+dBetween(REF_DATE,ABS_START);
+      const tsPct=Math.min(100,(pre+postBT)/GOAL*100);
+      document.getElementById('bar-trip').style.left=tsPct.toFixed(2)+'%';
+      document.getElementById('bar-trip').style.width=(TRIP/GOAL*100).toFixed(2)+'%';
+    },380);
   }
 
-  update();
-  setInterval(update, 1000);
+  const dD=dBetween(today,DEPART),dR=dBetween(today,RETURN),dE=dBetween(today,ELIG);
+  document.getElementById('cd-elig').textContent=dE>0?dE:'🎉';
+
+  const banner=document.getElementById('trip-banner');
+  const tbMain=document.getElementById('tb-main');
+  const tbPill=document.getElementById('tb-pill');
+  const tbIcon=document.getElementById('tb-icon');
+  const cdLbl=document.getElementById('cd-trip-lbl');
+  const cdTrip=document.getElementById('cd-trip');
+  const tripCard=document.getElementById('trip-card');
+  banner.className='trip-banner';
+
+  if(today>RETURN){
+    tripCard.style.display='none';cdLbl.textContent='Trip done';cdTrip.textContent='✓';
+  }else if(isAway(today)){
+    banner.classList.add('away');tbMain.textContent='Currently outside Canada';
+    tbIcon.textContent='🇲🇦';tbPill.className='tb-pill pill-red';tbPill.textContent='Away';
+    cdLbl.textContent='Return in';cdTrip.textContent=dR;
+  }else if(dD===0){
+    tbPill.className='tb-pill pill-white';tbPill.textContent='Departing today';
+    cdLbl.textContent='Departing';cdTrip.textContent='Today';
+  }else if(dD===1){
+    tbPill.className='tb-pill pill-white';tbPill.textContent='Tomorrow';
+    cdLbl.textContent='Departure in';cdTrip.textContent='1';
+  }else{
+    tbPill.className='tb-pill pill-white';tbPill.textContent='In '+dD+' days';
+    cdLbl.textContent='Departure in';cdTrip.textContent=dD;
+  }
+
+  const hh=String(now.getHours()).padStart(2,'0');
+  const mm=String(now.getMinutes()).padStart(2,'0');
+  const ss=String(now.getSeconds()).padStart(2,'0');
+  const ds=now.toLocaleDateString('en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('clock-bar').textContent=ds+' · '+hh+':'+mm+':'+ss;
+  document.getElementById('clock-pill').textContent=hh+':'+mm+':'+ss;
+}
+/* ══════════════════════════════════════
+   VAULT — localStorage persistence
+══════════════════════════════════════ */
+const VAULT_KEY = 'citizenship_vault_v1';
+let vaultFiles = [];
+let activeCategory = 'all';
+let modalFileId = null;
+
+function loadVault(){
+  try{ vaultFiles = JSON.parse(localStorage.getItem(VAULT_KEY)) || []; }
+  catch(e){ vaultFiles = []; }
+}
+function saveVault(){
+  try{ localStorage.setItem(VAULT_KEY, JSON.stringify(vaultFiles)); }
+  catch(e){ showVaultToast('⚠️ Storage full — try removing old files'); }
+}
+
+function guessCategory(name, mime){
+  const n = name.toLowerCase();
+  if(/passport|visa|permit|immigration|pr card/i.test(n)) return 'passport';
+  if(/ticket|flight|boarding|itinerary|air/i.test(n)) return 'ticket';
+  if(/test|result|ielts|clb|tef|exam|score/i.test(n)) return 'test';
+  if(/photo|picture|selfie|portrait|headshot/.test(n) || mime.startsWith('image/')) return 'photo';
+  return 'other';
+}
+
+function catLabel(cat){
+  return {passport:'🛂 Passport',ticket:'🎫 Ticket',test:'📋 Test',photo:'📷 Photo',other:'📁 Other'}[cat]||'📁 Other';
+}
+
+function fileIcon(mime, name){
+  if(mime.startsWith('image/')) return null; // will render thumbnail
+  if(mime==='application/pdf'||name.endsWith('.pdf')) return '📄';
+  if(mime.includes('word')||name.endsWith('.doc')||name.endsWith('.docx')) return '📝';
+  if(mime.includes('sheet')||name.endsWith('.xlsx')||name.endsWith('.csv')) return '📊';
+  if(mime.includes('zip')||mime.includes('rar')) return '🗜';
+  return '📁';
+}
+
+function formatSize(bytes){
+  if(bytes<1024) return bytes+'B';
+  if(bytes<1024*1024) return (bytes/1024).toFixed(1)+'KB';
+  return (bytes/1024/1024).toFixed(1)+'MB';
+}
+
+function formatDate(ts){
+  return new Date(ts).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});
+}
+
+function renderVault(){
+  const list = document.getElementById('vault-list');
+  const empty = document.getElementById('vault-empty');
+  const info = document.getElementById('vault-storage-info');
+
+  // clear existing items
+  list.querySelectorAll('.vault-item').forEach(el=>el.remove());
+
+  const filtered = activeCategory==='all'
+    ? vaultFiles
+    : vaultFiles.filter(f=>f.cat===activeCategory);
+
+  empty.style.display = vaultFiles.length===0 ? 'block' : 'none';
+
+  filtered.forEach(file=>{
+    const item = document.createElement('div');
+    item.className = 'vault-item';
+    item.dataset.id = file.id;
+    item.onclick = ()=>openModal(file.id);
+
+    // thumb
+    const thumb = document.createElement('div');
+    thumb.className = 'vault-thumb';
+    if(file.mime.startsWith('image/')){
+      const img = document.createElement('img');
+      img.src = file.data;
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = fileIcon(file.mime, file.name);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'vault-item-body';
+    body.innerHTML = `
+      <div class="vault-item-name">${escHtml(file.name)}</div>
+      <div class="vault-item-meta">${formatSize(file.size)} · ${formatDate(file.ts)}</div>
+    `;
+
+    const cat = document.createElement('div');
+    cat.className = 'vault-item-cat';
+    cat.textContent = catLabel(file.cat);
+
+    const chev = document.createElement('div');
+    chev.className = 'vault-chevron';
+    chev.textContent = '›';
+
+    item.appendChild(thumb);
+    item.appendChild(body);
+    item.appendChild(cat);
+    item.appendChild(chev);
+    list.appendChild(item);
+  });
+
+  // storage info
+  const totalBytes = vaultFiles.reduce((s,f)=>s+f.size,0);
+  info.textContent = `${vaultFiles.length} file${vaultFiles.length!==1?'s':''} · ${formatSize(totalBytes)} stored locally in your browser`;
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function addFiles(fileList){
+  let count = 0;
+  const readers = Array.from(fileList).map(file => new Promise(resolve=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const existing = vaultFiles.find(f=>f.name===file.name && f.size===file.size);
+      if(!existing){
+        vaultFiles.unshift({
+          id: Date.now()+Math.random().toString(36).slice(2),
+          name: file.name,
+          mime: file.type||'application/octet-stream',
+          size: file.size,
+          cat: guessCategory(file.name, file.type||''),
+          ts: Date.now(),
+          data: e.target.result
+        });
+        count++;
+      }
+      resolve();
+    };
+    reader.readAsDataURL(file);
+  }));
+
+  Promise.all(readers).then(()=>{
+    saveVault();
+    renderVault();
+    if(count>0) showVaultToast(`✅ ${count} file${count>1?'s':''} added to vault`);
+    else showVaultToast('ℹ️ File already in vault');
+  });
+}
+
+function filterVault(cat, btn){
+  activeCategory = cat;
+  document.querySelectorAll('.vcat').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderVault();
+}
+
+function openModal(id){
+  const file = vaultFiles.find(f=>f.id===id);
+  if(!file) return;
+  modalFileId = id;
+
+  document.getElementById('modal-name').textContent = file.name;
+
+  // preview
+  const prev = document.getElementById('modal-preview');
+  prev.innerHTML='';
+  if(file.mime.startsWith('image/')){
+    const img=document.createElement('img');
+    img.src=file.data;img.style.borderRadius='var(--r2)';
+    prev.appendChild(img);
+  } else {
+    const ic=document.createElement('div');
+    ic.className='prev-icon';ic.style.padding='24px 0';
+    ic.textContent=fileIcon(file.mime,file.name);
+    prev.appendChild(ic);
+  }
+
+  // meta
+  document.getElementById('modal-meta').innerHTML =
+    `Category: ${catLabel(file.cat)}<br>Size: ${formatSize(file.size)}<br>Added: ${formatDate(file.ts)}<br>Type: ${file.mime||'unknown'}`;
+
+  // download btn
+  document.getElementById('modal-dl-btn').onclick = ()=>downloadFile(file);
+  document.getElementById('modal-del-btn').onclick = ()=>deleteFile(file.id);
+
+  document.getElementById('vault-modal').classList.add('open');
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('vault-modal'))
+    document.getElementById('vault-modal').classList.remove('open');
+}
+
+function downloadFile(file){
+  const a=document.createElement('a');
+  a.href=file.data;
+  a.download=file.name;
+  a.click();
+}
+
+function deleteFile(id){
+  if(!confirm('Remove this file from your vault?')) return;
+  vaultFiles = vaultFiles.filter(f=>f.id!==id);
+  saveVault();
+  renderVault();
+  document.getElementById('vault-modal').classList.remove('open');
+  showVaultToast('🗑 File removed');
+}
+
+function showVaultToast(msg){
+  let t=document.getElementById('vault-toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='vault-toast';
+    t.style.cssText=`
+      position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+      background:var(--bg4);color:var(--white2);
+      border:0.5px solid var(--border-red);
+      border-radius:99px;padding:9px 18px;
+      font-family:'DM Mono',monospace;font-size:11px;
+      z-index:9999;opacity:0;
+      transition:opacity 0.25s;white-space:nowrap;
+    `;
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._to);
+  t._to=setTimeout(()=>t.style.opacity='0',2800);
+}
+
+// init vault
+loadVault();
+
+// file input
+document.getElementById('vault-file-input').addEventListener('change', e=>{
+  if(e.target.files.length) addFiles(e.target.files);
+  e.target.value='';
+});
+
+// drag & drop
+const dropZone = document.getElementById('vault-drop');
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('drag-over');});
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop',e=>{
+  e.preventDefault();dropZone.classList.remove('drag-over');
+  if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+
+// render when switching to vault tab
+const _origSwitch = switchTab;
+// patch switchTab to render vault on open
+window.switchTab = function(name, btn){
+  _origSwitch(name, btn);
+  if(name==='vault') renderVault();
+};
+
+update();
+setInterval(update,1000);
 </script>
 </body>
 </html>
